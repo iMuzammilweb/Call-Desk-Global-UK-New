@@ -4,8 +4,9 @@ import { db, type LeadItem } from '../../../../../lib/db';
 type LeadStatus = LeadItem['status'];
 const ALLOWED: LeadStatus[] = ['New', 'Contacted', 'Confirmed', 'In Progress', 'Completed', 'Cancelled'];
 import { json, readJson, requireAdmin, badRequest, clean } from '../../../../../lib/http';
+import { tx } from '../../../../../lib/tx';
 
-export const PATCH: APIRoute = async ({ request, params }) => {
+const PATCH_handler: APIRoute = async ({ request, params }) => {
   const auth = requireAdmin(request);
   if (auth instanceof Response) return auth;
   const body = await readJson(request);
@@ -15,3 +16,5 @@ export const PATCH: APIRoute = async ({ request, params }) => {
   if (!updated) return json({ error: 'Lead not found' }, 404);
   return json({ success: true, lead: updated });
 };
+
+export const PATCH = tx(PATCH_handler);

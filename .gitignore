@@ -13,3 +13,7 @@ data/*.tmp
 # with plaintext sample passwords and a 28 MB zip.
 legacy-react/
 .aistudio/
+
+# Cloudflare local state and generated deploy config
+.wrangler/
+.dev.vars*

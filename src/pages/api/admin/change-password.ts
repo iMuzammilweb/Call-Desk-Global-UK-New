@@ -1,8 +1,9 @@
 import type { APIRoute } from 'astro';
 import { db } from '../../../lib/db';
 import { json, readJson, requireAdmin, badRequest } from '../../../lib/http';
+import { tx } from '../../../lib/tx';
 
-export const POST: APIRoute = async ({ request }) => {
+const POST_handler: APIRoute = async ({ request }) => {
   const auth = requireAdmin(request);
   if (auth instanceof Response) return auth;
   const body = await readJson(request);
@@ -14,3 +15,5 @@ export const POST: APIRoute = async ({ request }) => {
   db.updateAdminPassword(newPassword);
   return json({ success: true, message: 'Admin password changed and saved securely.' });
 };
+
+export const POST = tx(POST_handler);

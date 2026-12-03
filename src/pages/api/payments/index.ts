@@ -2,15 +2,16 @@ import type { APIRoute } from 'astro';
 import { db } from '../../../lib/db';
 import { json, readJson, badRequest, clean } from '../../../lib/http';
 import { requireUser, scopeStoreId, paymentFields } from '../../../lib/portal';
+import { tx } from '../../../lib/tx';
 
-export const GET: APIRoute = ({ request, url }) => {
+const GET_handler: APIRoute = ({ request, url }) => {
   const user = requireUser(request);
   if (user instanceof Response) return user;
   return json({ success: true, payments: db.getPayments(scopeStoreId(user, url.searchParams.get('storeId'))) });
 };
 
 /** Invoices are raised by Callingdesk admins only. */
-export const POST: APIRoute = async ({ request }) => {
+const POST_handler: APIRoute = async ({ request }) => {
   const user = requireUser(request, ['admin']);
   if (user instanceof Response) return user;
   const body = (await readJson(request)) || {};
@@ -32,3 +33,6 @@ export const POST: APIRoute = async ({ request }) => {
   } as any);
   return json({ success: true, payment });
 };
+
+export const GET = tx(GET_handler);
+export const POST = tx(POST_handler);

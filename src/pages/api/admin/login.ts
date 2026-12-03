@@ -2,8 +2,9 @@ import type { APIRoute } from 'astro';
 import { db } from '../../../lib/db';
 import { createSessionToken } from '../../../lib/auth';
 import { json, readJson, badRequest, clean, rateLimited } from '../../../lib/http';
+import { tx } from '../../../lib/tx';
 
-export const POST: APIRoute = async ({ request, clientAddress }) => {
+const POST_handler: APIRoute = async ({ request, clientAddress }) => {
   let ip = 'unknown';
   try {
     ip = clientAddress || 'unknown';
@@ -27,3 +28,5 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
   const user = { id: 'user-admin-root', email: db.getAdminEmail(), role: 'admin' as const, name: 'Super Admin' };
   return json({ success: true, token: createSessionToken(user), user });
 };
+
+export const POST = tx(POST_handler);

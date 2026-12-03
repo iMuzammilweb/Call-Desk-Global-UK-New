@@ -1,13 +1,14 @@
 import type { APIRoute } from 'astro';
 import { db } from '../../../lib/db';
 import { json, readJson, badRequest, clean, isEmail, rateLimited } from '../../../lib/http';
+import { tx } from '../../../lib/tx';
 
 /**
  * Public enquiry endpoints:
  *   POST /api/enquiries/package | demo | referral | contact
  * Accepts JSON or form-encoded bodies (so forms also work without JavaScript).
  */
-export const POST: APIRoute = async ({ request, params, clientAddress }) => {
+const POST_handler: APIRoute = async ({ request, params, clientAddress }) => {
   const type = params.type;
   if (!['package', 'demo', 'referral', 'contact'].includes(String(type))) {
     return json({ error: 'Unknown enquiry type' }, 404);
@@ -118,3 +119,5 @@ export const POST: APIRoute = async ({ request, params, clientAddress }) => {
   });
   return json({ success: true, message: 'Message sent successfully', leadId: lead.id });
 };
+
+export const POST = tx(POST_handler);

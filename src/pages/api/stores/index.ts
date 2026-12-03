@@ -2,8 +2,9 @@ import type { APIRoute } from 'astro';
 import { db } from '../../../lib/db';
 import { json, readJson, badRequest, clean, isEmail } from '../../../lib/http';
 import { requireUser, storeFields } from '../../../lib/portal';
+import { tx } from '../../../lib/tx';
 
-export const GET: APIRoute = ({ request }) => {
+const GET_handler: APIRoute = ({ request }) => {
   const user = requireUser(request);
   if (user instanceof Response) return user;
   if (user.role === 'store') {
@@ -13,7 +14,7 @@ export const GET: APIRoute = ({ request }) => {
   return json({ success: true, stores: db.getStores() });
 };
 
-export const POST: APIRoute = async ({ request }) => {
+const POST_handler: APIRoute = async ({ request }) => {
   const user = requireUser(request, ['admin']);
   if (user instanceof Response) return user;
   const body = (await readJson(request)) || {};
@@ -34,3 +35,6 @@ export const POST: APIRoute = async ({ request }) => {
   } as any);
   return json({ success: true, store });
 };
+
+export const GET = tx(GET_handler);
+export const POST = tx(POST_handler);

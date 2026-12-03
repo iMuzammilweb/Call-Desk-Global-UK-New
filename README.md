@@ -1,63 +1,79 @@
 # Callingdesk Global — website
 
-Astro 7 site for Callingdesk Global (call answering, customer support, order taking and growth services).
-Pages are rendered on the server from a small JSON database, so changes made in the admin console show up immediately.
+Astro 7 site for Callingdesk Global (call answering, customer support, order taking and growth services),
+running on **Cloudflare Workers** with a **Cloudflare D1** database. Pages render on request, so changes made
+in the admin console or the client portal show up immediately.
 
 ## Quick start
 
 ```bash
 npm install
-npm run dev        # http://localhost:3000
+npm run dev        # local dev server (runs in Cloudflare's workerd runtime, local D1)
 npm run build      # production build -> dist/
-npm start          # runs the built server (set PORT / HOST as needed)
+npm run preview    # build, then serve the real Worker locally with wrangler (http://localhost:8787)
+npm run deploy     # build, then deploy to Cloudflare (needs `npx wrangler login` once)
 npm run check      # type-check .astro / .ts / .tsx files
 ```
 
 Requires Node.js 22.12 or newer.
+
+## Deploying on Cloudflare (Git integration)
+
+1. Cloudflare dashboard → **Workers & Pages → Create → Import a repository** → pick this repo.
+   (Create a **Worker**, not a Pages project.)
+2. Build settings:
+   - Build command: `npm run build`
+   - Deploy command: `npx wrangler deploy`
+3. Save. Every push to `main` builds and deploys automatically.
+
+The D1 database `callingdesk-db` (binding `DB`, see `wrangler.jsonc`) is **created automatically on the first
+deploy**. On the first request the site creates its tables and fills them from `data/calling_desk_db.json`.
+No migration step is needed.
+
+Optional: set a `SESSION_SECRET` secret (48+ random characters) under the Worker's *Settings → Variables and
+Secrets*. Without it a secret is generated once and kept in D1.
+
+**Plan note:** the Workers *Free* plan allows 10 ms of CPU time per request. Public pages fit, but checking a
+password (admin / portal sign-in, sign-up, password changes) needs more, so use **Workers Paid** for those to work.
+
+## How data is stored
+
+`src/lib/db.ts` keeps the original in-memory data model (content, services, packages, leads, stores, users,
+orders, menus, customers, payments…). `src/lib/d1.ts` loads it from D1 at the start of a request and writes back
+only the collections that changed. Writes are guarded by a revision token: if two requests save at the same
+time, the later one is re-run on fresh data (`src/lib/tx.ts`), so nothing is overwritten.
+
+- Page views (`src/middleware.ts`) load only the public collections, read-only.
+- Every API route is wrapped in `tx()` (load → handler → commit, with retries).
+- `data/calling_desk_db.json` is only the **initial seed**. After the first deploy, live data lives in D1.
 
 ## Project layout
 
 ```
 src/
   pages/                 one file per URL
-    index.astro          home (layout follows design-reference/homepage-mockup.png)
-    about, services, pricing, refer, contact, book-consultation
-    privacy, terms, cookies, 404
-    admin.astro          admin console (React island, client-only)
-    api/                 JSON API (enquiry forms, content, leads, admin auth)
-  layouts/               BaseLayout (SEO, header, footer, dialogs), LegalLayout
+    index.astro          home
+    about, services (+ services/[slug]), pricing, refer, contact, book-consultation
+    privacy, terms, cookies, 404, sitemap.xml
+    admin.astro          website admin console (React island)
+    portal.astro         client portal: admin / staff / store accounts (React island)
+    api/                 JSON API (enquiries, content, leads, auth, portal data)
+  middleware.ts          loads a read-only data snapshot for page views
+  layouts/               BaseLayout (SEO, header, footer, dialogs), LegalLayout, ConceptLayout
   components/
-    Header, Footer, CtaBand, Dialogs
-    sections/            Hero, SolutionsStrip, CoverageWhy, Services, Industries, Pricing, Faq …
-    forms/               shared enquiry form shell + consultation / quote forms
-    ui/                  Icon, Logo, Picture, Field, SectionHeader, SocialLinks
-    admin/               React admin console (AdminApp wraps the original AdminPanel)
-  lib/                   db (JSON store), auth (signed sessions), password (scrypt), site helpers
-  scripts/site.ts        dialogs, forms, search, scroll reveal (vanilla TS, ~5 KB)
-  styles/global.css      Tailwind v4 + design tokens (colours, type scale, buttons)
-data/calling_desk_db.json  content, packages, services, leads …
-design-reference/        original design mockup and logo files (not served)
-legacy-react/            the previous React + Express version, kept for reference
+    sections/            Hero, Services, Industries, CallDemo, MissedCalls, Pricing, Faq …
+    portal/              PortalApp, Dashboard, Accounts, Stores, Orders, Menu, Customers, Payments
+    admin/               React admin console
+    forms/, ui/
+  lib/                   db (data model), d1 (storage), tx (transactions), auth, password, portal, seo, site
+  styles/global.css      Tailwind v4 + design tokens
+data/calling_desk_db.json  initial seed data
+wrangler.jsonc           Cloudflare Worker + D1 config
 ```
 
-## Admin console
+## Accounts
 
-Open `/admin` (also linked as "Staff Login" in the footer).
-The existing admin password still works. It is now stored as a scrypt hash, and the old built-in master
-passwords (`admin123` etc.) have been removed. **Change the password** under *Security* after the first login.
+- Website admin: `/admin`
+- Client portal: `/portal` (admin, staff and store logins; businesses can sign up and are approved by an admin)
 
-Sessions are HMAC-signed tokens that expire after 12 hours. Set `SESSION_SECRET` (32+ chars) in production;
-otherwise a secret is generated once and stored in `data/.session-secret`.
-
-## Environment variables
-
-| Name | Purpose |
-| --- | --- |
-| `SESSION_SECRET` | Signs admin session tokens (recommended in production). |
-| `DATA_DIR` | Folder containing `calling_desk_db.json` (default `./data`). Must be writable. |
-| `PORT`, `HOST` | Where `npm start` listens. |
-
-## Deploying
-
-Any Node host works (VPS, Render, Railway, Fly.io…). Run `npm run build`, then `npm start`.
-The `data/` folder must be on persistent, writable storage because enquiries and admin edits are saved there.
+Change the sample passwords after the first deploy.

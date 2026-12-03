@@ -1,5 +1,4 @@
-import fs from 'node:fs';
-import path from 'node:path';
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { hashPassword, isHashed, verifyPassword } from './password';
 
 export interface PackageFeature {
@@ -311,8 +310,6 @@ export interface DatabaseSchema {
   };
 }
 
-const DATA_DIR = process.env.DATA_DIR ? path.resolve(process.env.DATA_DIR) : path.join(process.cwd(), 'data');
-const DB_FILE = path.join(DATA_DIR, 'calling_desk_db.json');
 
 const INITIAL_PACKAGES: PackageItem[] = [
   {
@@ -873,17 +870,63 @@ export const INITIAL_NAVBAR: NavbarConfig = {
   },
 };
 
-class Database {
-  private data: DatabaseSchema;
+/** Collections, one D1 row-set each (see d1.ts). */
+export const COLLECTIONS = [
+  'packages', 'services', 'industries', 'brands', 'content', 'navbar', 'admin',
+  'leads', 'stores', 'users', 'orders', 'menus', 'customers', 'payments', 'promotions',
+] as const;
+export type CollectionName = (typeof COLLECTIONS)[number];
 
-  constructor() {
-    this.ensureDataDir();
-    this.data = this.load();
+/** What public pages need; loaded for page views instead of everything. */
+export const PUBLIC_COLLECTIONS: CollectionName[] = ['packages', 'services', 'industries', 'brands', 'content', 'navbar'];
+
+/** Fill missing collections with defaults (same rules as the original JSON-file store). */
+export function normalizeData(parsed: Partial<DatabaseSchema>): DatabaseSchema {
+  return {
+    packages: parsed.packages || INITIAL_PACKAGES,
+    services: parsed.services || INITIAL_SERVICES,
+    industries: parsed.industries || INITIAL_INDUSTRIES,
+    brands: parsed.brands || INITIAL_BRANDS,
+    content: parsed.content || INITIAL_CONTENT,
+    leads: Array.isArray(parsed.leads) ? parsed.leads : [],
+    stores: Array.isArray(parsed.stores) ? parsed.stores : INITIAL_STORES,
+    users: Array.isArray(parsed.users) && parsed.users.length > 0 ? parsed.users : INITIAL_USERS,
+    orders: Array.isArray(parsed.orders) ? parsed.orders : [],
+    menus: Array.isArray(parsed.menus) ? parsed.menus : INITIAL_MENUS,
+    customers: Array.isArray(parsed.customers) ? parsed.customers : [],
+    payments: Array.isArray(parsed.payments) ? parsed.payments : INITIAL_PAYMENTS,
+    promotions: Array.isArray(parsed.promotions) ? parsed.promotions : INITIAL_PROMOTIONS,
+    navbar: parsed.navbar || INITIAL_NAVBAR,
+    admin: parsed.admin || { email: 'admin@callingdesk.co.uk', passwordHash: 'CallingDesk2026!' },
+  };
+}
+
+/**
+ * In-memory view of the data for one request. Methods are synchronous; d1.ts
+ * loads the data before the request runs and writes back changed collections
+ * afterwards. Read-only instances (page views) refuse writes.
+ */
+export class Database {
+  private data: DatabaseSchema;
+  private dirty = false;
+
+  constructor(data: DatabaseSchema, private readonly writable = true) {
+    this.data = data;
     this.migratePlaintextPasswords();
+  }
+
+  get isDirty() {
+    return this.dirty;
+  }
+
+  /** The raw data, for persisting. */
+  snapshot(): DatabaseSchema {
+    return this.data;
   }
 
   /** Legacy databases stored passwords in plaintext; hash them once in place. */
   private migratePlaintextPasswords() {
+    if (!this.writable) return;
     let changed = false;
     if (this.data.admin && !isHashed(this.data.admin.passwordHash)) {
       this.data.admin.passwordHash = hashPassword(this.data.admin.passwordHash || 'CallingDesk2026!');
@@ -898,79 +941,10 @@ class Database {
     if (changed) this.save();
   }
 
-  private ensureDataDir() {
-    if (!fs.existsSync(DATA_DIR)) {
-      fs.mkdirSync(DATA_DIR, { recursive: true });
-    }
-  }
-
-  private load(): DatabaseSchema {
-    try {
-      if (fs.existsSync(DB_FILE)) {
-        const raw = fs.readFileSync(DB_FILE, 'utf-8');
-        const parsed = JSON.parse(raw);
-        return {
-          packages: parsed.packages || INITIAL_PACKAGES,
-          services: parsed.services || INITIAL_SERVICES,
-          industries: parsed.industries || INITIAL_INDUSTRIES,
-          brands: parsed.brands || INITIAL_BRANDS,
-          content: parsed.content || INITIAL_CONTENT,
-          leads: Array.isArray(parsed.leads) ? parsed.leads : [],
-          stores: Array.isArray(parsed.stores) && parsed.stores.length > 0 ? parsed.stores : INITIAL_STORES,
-          users: Array.isArray(parsed.users) && parsed.users.length > 0 ? parsed.users : INITIAL_USERS,
-          orders: Array.isArray(parsed.orders) ? parsed.orders : [],
-          menus: Array.isArray(parsed.menus) && parsed.menus.length > 0 ? parsed.menus : INITIAL_MENUS,
-          customers: Array.isArray(parsed.customers) ? parsed.customers : [],
-          payments: Array.isArray(parsed.payments) && parsed.payments.length > 0 ? parsed.payments : INITIAL_PAYMENTS,
-          promotions: Array.isArray(parsed.promotions) && parsed.promotions.length > 0 ? parsed.promotions : INITIAL_PROMOTIONS,
-          navbar: parsed.navbar || INITIAL_NAVBAR,
-          admin: parsed.admin || {
-            email: 'admin@callingdesk.co.uk',
-            passwordHash: 'CallingDesk2026!',
-          },
-        };
-      }
-    } catch (err) {
-      console.error('Error loading database file, initializing defaults:', err);
-    }
-
-    const initial: DatabaseSchema = {
-      packages: INITIAL_PACKAGES,
-      services: INITIAL_SERVICES,
-      industries: INITIAL_INDUSTRIES,
-      brands: INITIAL_BRANDS,
-      content: INITIAL_CONTENT,
-      leads: [],
-      stores: INITIAL_STORES,
-      users: INITIAL_USERS,
-      orders: [],
-      menus: INITIAL_MENUS,
-      customers: [],
-      payments: INITIAL_PAYMENTS,
-      promotions: INITIAL_PROMOTIONS,
-      navbar: INITIAL_NAVBAR,
-      admin: {
-        email: 'admin@callingdesk.co.uk',
-        passwordHash: 'CallingDesk2026!',
-      },
-    };
-    this.saveDirect(initial);
-    return initial;
-  }
-
-  private saveDirect(data: DatabaseSchema) {
-    try {
-      this.ensureDataDir();
-      const tmp = `${DB_FILE}.tmp`;
-      fs.writeFileSync(tmp, JSON.stringify(data, null, 2), 'utf-8');
-      fs.renameSync(tmp, DB_FILE);
-    } catch (err) {
-      console.error('Error saving database:', err);
-    }
-  }
-
+  /** Marks the data as changed; it is written to D1 when the request finishes. */
   public save() {
-    this.saveDirect(this.data);
+    if (!this.writable) throw new Error('Database write attempted outside a transaction (read-only page view).');
+    this.dirty = true;
   }
 
   // Packages
@@ -1508,4 +1482,27 @@ class Database {
   }
 }
 
-export const db = new Database();
+/* ---------- Per-request instance ---------- */
+
+const current = new AsyncLocalStorage<Database>();
+let lastReadSnapshot: Database | null = null;
+
+/** Run `fn` with `instance` as the request's database (see tx.ts / middleware.ts). */
+export function runWithDb<T>(instance: Database, fn: () => T): T {
+  return current.run(instance, fn);
+}
+
+/** Read-only fallback for page rendering that continues after the middleware returns (streaming). */
+export function setReadSnapshot(instance: Database) {
+  lastReadSnapshot = instance;
+}
+
+/** `db.getX()` resolves to the current request's Database. */
+export const db: Database = new Proxy({} as Database, {
+  get(_target, prop) {
+    const instance = current.getStore() ?? lastReadSnapshot;
+    if (!instance) throw new Error('Database not loaded for this request');
+    const value = (instance as any)[prop];
+    return typeof value === 'function' ? value.bind(instance) : value;
+  },
+});

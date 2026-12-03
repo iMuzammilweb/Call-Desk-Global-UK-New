@@ -6,15 +6,12 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "start": "node ./dist/server/entry.mjs",
-    "preview": "astro preview",
+    "preview": "astro build && wrangler dev",
+    "deploy": "astro build && wrangler deploy",
     "check": "astro check"
   },
-  "engines": {
-    "node": ">=22.12.0"
-  },
   "dependencies": {
-    "@astrojs/node": "^11.1.14",
+    "@astrojs/cloudflare": "^14.4.10",
     "@astrojs/react": "^7.1.9",
     "@lucide/astro": "^1.85.0",
     "@tailwindcss/vite": "^4.3.5",
@@ -29,6 +26,10 @@
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "wrangler": "^4.170.0"
+  },
+  "engines": {
+    "node": ">=22.12.0"
   }
 }

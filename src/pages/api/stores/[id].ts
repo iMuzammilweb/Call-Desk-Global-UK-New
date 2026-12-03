@@ -2,8 +2,9 @@ import type { APIRoute } from 'astro';
 import { db } from '../../../lib/db';
 import { json, readJson } from '../../../lib/http';
 import { requireUser, canAccessStore, forbidden, notFound, storeFields } from '../../../lib/portal';
+import { tx } from '../../../lib/tx';
 
-export const GET: APIRoute = ({ request, params }) => {
+const GET_handler: APIRoute = ({ request, params }) => {
   const user = requireUser(request);
   if (user instanceof Response) return user;
   const id = String(params.id);
@@ -12,7 +13,7 @@ export const GET: APIRoute = ({ request, params }) => {
   return store ? json({ success: true, store }) : notFound('Store');
 };
 
-export const PUT: APIRoute = async ({ request, params }) => {
+const PUT_handler: APIRoute = async ({ request, params }) => {
   const user = requireUser(request, ['admin', 'store']);
   if (user instanceof Response) return user;
   const id = String(params.id);
@@ -22,8 +23,12 @@ export const PUT: APIRoute = async ({ request, params }) => {
   return updated ? json({ success: true, store: updated }) : notFound('Store');
 };
 
-export const DELETE: APIRoute = ({ request, params }) => {
+const DELETE_handler: APIRoute = ({ request, params }) => {
   const user = requireUser(request, ['admin']);
   if (user instanceof Response) return user;
   return json({ success: db.deleteStore(String(params.id)) });
 };
+
+export const GET = tx(GET_handler);
+export const PUT = tx(PUT_handler);
+export const DELETE = tx(DELETE_handler);

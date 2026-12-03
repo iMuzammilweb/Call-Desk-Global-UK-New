@@ -3,9 +3,10 @@ import { db } from '../../../lib/db';
 import { createSessionToken } from '../../../lib/auth';
 import { verifyPassword } from '../../../lib/password';
 import { json, readJson, badRequest, clean, rateLimited } from '../../../lib/http';
+import { tx } from '../../../lib/tx';
 
 /** Portal sign-in for admin, staff and store accounts. */
-export const POST: APIRoute = async ({ request, clientAddress }) => {
+const POST_handler: APIRoute = async ({ request, clientAddress }) => {
   let ip = 'unknown';
   try {
     ip = clientAddress || 'unknown';
@@ -52,3 +53,5 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
   };
   return json({ success: true, token: createSessionToken(user), user: { ...user, storeName: store?.name || account.storeName } });
 };
+
+export const POST = tx(POST_handler);

@@ -1,14 +1,19 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
-import node from '@astrojs/node';
+import cloudflare from '@astrojs/cloudflare';
 import react from '@astrojs/react';
 import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
   site: 'https://callingdesk.co.uk',
-  // Pages read live content from the JSON database, so render on request.
+  // Pages read live content from Cloudflare D1, so render on request (Cloudflare Workers).
   output: 'server',
-  adapter: node({ mode: 'standalone' }),
+  adapter: cloudflare({
+    // Images are pre-optimised into src/assets/images; no runtime image service needed.
+    imageService: 'compile',
+  }),
+  // Logins use signed tokens (src/lib/auth.ts), not Astro sessions, so no KV namespace is needed.
+  session: false,
   integrations: [react()],
   redirects: {
     '/packages': '/pricing',

@@ -2,12 +2,13 @@ import type { APIRoute } from 'astro';
 import { db } from '../../../lib/db';
 import { json, readJson, badRequest, clean } from '../../../lib/http';
 import { requireUser, publicUser, notFound } from '../../../lib/portal';
+import { tx } from '../../../lib/tx';
 
 const ROLES = ['admin', 'staff', 'store'] as const;
 const STATUSES = ['Active', 'Inactive', 'Pending'] as const;
 
 /** Admin: approve / deactivate, change role or store, reset password. */
-export const PUT: APIRoute = async ({ request, params }) => {
+const PUT_handler: APIRoute = async ({ request, params }) => {
   const admin = requireUser(request, ['admin']);
   if (admin instanceof Response) return admin;
   const target = db.getUser(String(params.id));
@@ -56,7 +57,7 @@ export const PUT: APIRoute = async ({ request, params }) => {
 };
 
 /** Admin: delete a login. Rejecting a pending sign-up also removes its empty store. */
-export const DELETE: APIRoute = ({ request, params }) => {
+const DELETE_handler: APIRoute = ({ request, params }) => {
   const admin = requireUser(request, ['admin']);
   if (admin instanceof Response) return admin;
   const target = db.getUser(String(params.id));
@@ -71,3 +72,6 @@ export const DELETE: APIRoute = ({ request, params }) => {
   }
   return json({ success: db.deleteUser(target.id) });
 };
+
+export const PUT = tx(PUT_handler);
+export const DELETE = tx(DELETE_handler);

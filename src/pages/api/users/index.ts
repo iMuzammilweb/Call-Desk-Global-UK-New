@@ -2,18 +2,19 @@ import type { APIRoute } from 'astro';
 import { db } from '../../../lib/db';
 import { json, readJson, badRequest, clean, isEmail } from '../../../lib/http';
 import { requireUser, publicUser } from '../../../lib/portal';
+import { tx } from '../../../lib/tx';
 
 const ROLES = ['admin', 'staff', 'store'] as const;
 
 /** Admin: list every portal login (password hashes are never returned). */
-export const GET: APIRoute = ({ request }) => {
+const GET_handler: APIRoute = ({ request }) => {
   const user = requireUser(request, ['admin']);
   if (user instanceof Response) return user;
   return json({ success: true, users: db.getUsers().map(publicUser) });
 };
 
 /** Admin: create a login for a staff member or a client store. */
-export const POST: APIRoute = async ({ request }) => {
+const POST_handler: APIRoute = async ({ request }) => {
   const user = requireUser(request, ['admin']);
   if (user instanceof Response) return user;
   const body = (await readJson(request)) || {};
@@ -42,3 +43,6 @@ export const POST: APIRoute = async ({ request }) => {
   });
   return json({ success: true, user: publicUser(created) });
 };
+
+export const GET = tx(GET_handler);
+export const POST = tx(POST_handler);

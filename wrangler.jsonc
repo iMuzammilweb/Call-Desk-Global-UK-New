@@ -1,0 +1,24 @@
+{
+  // Cloudflare Workers config for the Callingdesk Global site (Astro + D1).
+  // Build: `npm run build`   Deploy: `npx wrangler deploy`
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "calling-desk-global",
+  "compatibility_date": "2026-11-01",
+  // node:crypto (password hashing, signed sessions) and AsyncLocalStorage
+  "compatibility_flags": ["nodejs_compat"],
+  "main": "@astrojs/cloudflare/entrypoints/server",
+  // Static files (dist/client) are wired up by the Astro adapter at build time.
+  "assets": { "binding": "ASSETS" },
+  "observability": { "enabled": true },
+  // The site's database. No database_id: wrangler creates it automatically on
+  // the first deploy. Tables are created and filled from data/calling_desk_db.json
+  // on the first request (src/lib/d1.ts).
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "callingdesk-db"
+    }
+  ]
+  // Optional: `npx wrangler secret put SESSION_SECRET` (48+ random characters).
+  // Without it, a secret is generated once and kept in D1.
+}

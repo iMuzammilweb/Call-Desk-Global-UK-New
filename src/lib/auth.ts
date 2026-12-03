@@ -1,6 +1,6 @@
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
-import fs from 'node:fs';
-import path from 'node:path';
+import { env } from 'cloudflare:workers';
+import { metaValue } from './d1';
 
 export type SessionRole = 'admin' | 'staff' | 'store';
 
@@ -19,35 +19,21 @@ interface TokenPayload extends SessionUser {
 const TOKEN_TTL_MS = 12 * 60 * 60 * 1000; // 12 hours
 
 /**
- * Signing secret. Prefer SESSION_SECRET from the environment; otherwise a random
- * secret is generated once and persisted next to the database so sessions
- * survive restarts.
+ * Signing secret: SESSION_SECRET (a Cloudflare secret) when set, otherwise a
+ * random secret generated once and kept in D1 so sessions survive deploys.
  */
-function loadSecret(): string {
-  const fromEnv = process.env.SESSION_SECRET || import.meta.env.SESSION_SECRET;
-  if (fromEnv && fromEnv.length >= 32) return fromEnv;
-
-  const dataDir = process.env.DATA_DIR ? path.resolve(process.env.DATA_DIR) : path.join(process.cwd(), 'data');
-  const secretFile = path.join(dataDir, '.session-secret');
-  try {
-    if (fs.existsSync(secretFile)) {
-      const existing = fs.readFileSync(secretFile, 'utf-8').trim();
-      if (existing.length >= 32) return existing;
-    }
-    fs.mkdirSync(dataDir, { recursive: true });
-    const generated = randomBytes(48).toString('hex');
-    fs.writeFileSync(secretFile, generated, { encoding: 'utf-8', mode: 0o600 });
-    return generated;
-  } catch {
-    // Read-only filesystem: fall back to a per-process secret.
-    return randomBytes(48).toString('hex');
-  }
+let SECRET = '';
+export async function ensureSessionSecret(): Promise<void> {
+  if (SECRET) return;
+  const fromEnv = (env as { SESSION_SECRET?: string }).SESSION_SECRET;
+  SECRET = fromEnv && fromEnv.length >= 32 ? fromEnv : await metaValue('session_secret', () => randomBytes(48).toString('hex'));
 }
 
-const SECRET = loadSecret();
-
 const b64url = (input: Buffer | string) => Buffer.from(input).toString('base64url');
-const sign = (data: string) => createHmac('sha256', SECRET).update(data).digest('base64url');
+const sign = (data: string) => {
+  if (!SECRET) throw new Error('Session secret not loaded (call ensureSessionSecret first)');
+  return createHmac('sha256', SECRET).update(data).digest('base64url');
+};
 
 export function createSessionToken(user: SessionUser): string {
   const payload: TokenPayload = {

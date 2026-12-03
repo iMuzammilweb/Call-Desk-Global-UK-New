@@ -3,9 +3,10 @@ import { db } from '../../../lib/db';
 import { verifyPassword } from '../../../lib/password';
 import { json, readJson, badRequest, rateLimited } from '../../../lib/http';
 import { requireUser } from '../../../lib/portal';
+import { tx } from '../../../lib/tx';
 
 /** Signed-in users change their own password (current password required). */
-export const POST: APIRoute = async ({ request }) => {
+const POST_handler: APIRoute = async ({ request }) => {
   const user = requireUser(request);
   if (user instanceof Response) return user;
   if (rateLimited(`pw-change:${user.id}`, 8, 15 * 60 * 1000)) return json({ error: 'Too many attempts. Please wait and try again.' }, 429);
@@ -22,3 +23,5 @@ export const POST: APIRoute = async ({ request }) => {
   db.updateUser(account.id, { passwordHash: next });
   return json({ success: true });
 };
+
+export const POST = tx(POST_handler);

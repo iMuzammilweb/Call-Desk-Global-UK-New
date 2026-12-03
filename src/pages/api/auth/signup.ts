@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { db } from '../../../lib/db';
 import { json, readJson, badRequest, clean, isEmail, rateLimited } from '../../../lib/http';
+import { tx } from '../../../lib/tx';
 
 const TYPES = ['Restaurant', 'Takeaway', 'Retail', 'Corporate', 'Clinic', 'Hospitality', 'Other'] as const;
 
@@ -9,7 +10,7 @@ const TYPES = ['Restaurant', 'Takeaway', 'Retail', 'Corporate', 'Clinic', 'Hospi
  * login (status "Pending"). Nothing is visible or usable until an admin approves
  * the account in the portal dashboard.
  */
-export const POST: APIRoute = async ({ request, clientAddress }) => {
+const POST_handler: APIRoute = async ({ request, clientAddress }) => {
   let ip = 'unknown';
   try {
     ip = clientAddress || 'unknown';
@@ -59,3 +60,5 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
 
   return json({ success: true, message: 'Thank you. Your account has been created and is waiting for approval.' });
 };
+
+export const POST = tx(POST_handler);

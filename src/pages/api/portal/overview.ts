@@ -2,12 +2,13 @@ import type { APIRoute } from 'astro';
 import { db } from '../../../lib/db';
 import { json } from '../../../lib/http';
 import { requireUser, scopeStoreId, publicUser } from '../../../lib/portal';
+import { tx } from '../../../lib/tx';
 
 /**
  * Dashboard numbers. Store accounts get their own store's figures; staff get
  * operations figures; admins also get billing, accounts and sign-ups.
  */
-export const GET: APIRoute = ({ request }) => {
+const GET_handler: APIRoute = ({ request }) => {
   const user = requireUser(request);
   if (user instanceof Response) return user;
   const storeId = scopeStoreId(user, null);
@@ -77,3 +78,5 @@ export const GET: APIRoute = ({ request }) => {
 
   return json({ success: true, role: user.role, ...result });
 };
+
+export const GET = tx(GET_handler);
