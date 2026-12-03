@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.astro/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+data/.session-secret
+data/*.tmp
+
+# Old React/AI Studio export: not used by the Astro build; contains a backup DB
+# with plaintext sample passwords and a 28 MB zip.
+legacy-react/
+.aistudio/

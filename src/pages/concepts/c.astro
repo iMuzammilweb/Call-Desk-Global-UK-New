@@ -1,0 +1,282 @@
+---
+/**
+ * Concept C — "Night Signal"
+ * Dark and cinematic, closest to the brand's headset artwork. A centred hero
+ * with an animated audio waveform, floating glass status chips, a vertical
+ * "life of a call" timeline and a world map with pulsing locations.
+ */
+import { ArrowRight, Check, FileSpreadsheet, PhoneIncoming, ShoppingBag } from '@lucide/astro';
+import ConceptLayout from '../../layouts/ConceptLayout.astro';
+import Picture from '../../components/ui/Picture.astro';
+import Icon from '../../components/ui/Icon.astro';
+import { getSiteData } from '../../lib/site';
+
+const { services, contact } = getSiteData();
+
+const life = [
+  { t: 'Ring', d: 'A customer calls your number. It forwards to your dedicated Callingdesk line.', icon: 'PhoneIncoming' },
+  { t: 'Answer', d: 'A trained agent picks up with your greeting and knows your menu, offers and rules.', icon: 'Headphones' },
+  { t: 'Order', d: 'Items, notes and allergies are confirmed, a natural upsell offered, and the order keyed in.', icon: 'ShoppingCart' },
+  { t: 'Follow-up', d: 'Feedback captured, promotions noted, anything urgent escalated to you straight away.', icon: 'MessageSquareText' },
+  { t: 'Report', d: 'Every call lands in your daily Excel log and your monthly progress report.', icon: 'ChartColumn' },
+];
+// Approximate positions on world_map (percent of width/height)
+const pins = [
+  { x: 47.5, y: 30, label: 'London' },
+  { x: 28.5, y: 37, label: '' },
+  { x: 66, y: 46, label: '' },
+  { x: 86.5, y: 78, label: '' },
+  { x: 80, y: 40, label: '' },
+];
+const bars = Array.from({ length: 64 }, (_, i) => 18 + Math.round(Math.abs(Math.sin(i * 0.55) * Math.cos(i * 0.17)) * 82));
+---
+
+<ConceptLayout title="Night Signal" current="c" fonts="family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600" bodyClass="concept-c">
+  <!-- Mesh background -->
+  <div aria-hidden="true" class="pointer-events-none fixed inset-0 -z-10">
+    <div class="absolute -left-40 -top-40 size-[640px] rounded-full bg-[var(--accent)]/25 blur-[160px]"></div>
+    <div class="absolute -right-40 top-1/3 size-[560px] rounded-full bg-[var(--accent-2)]/10 blur-[160px]"></div>
+    <div class="c-grain absolute inset-0 opacity-[0.07]"></div>
+  </div>
+
+  <header class="mx-auto flex max-w-7xl items-center justify-between px-5 py-6 sm:px-8">
+    <a href="/" class="c-display text-xl font-bold tracking-[-0.03em]">callingdesk <span class="text-[var(--accent-bright)]">global</span></a>
+    <nav aria-label="Main" class="c-glass hidden items-center gap-1 rounded-full p-1 text-sm text-[var(--on-dark-2)] md:flex">
+      <a href="#life" class="rounded-full px-4 py-2 hover:bg-white/10 hover:text-white">How it works</a>
+      <a href="#services" class="rounded-full px-4 py-2 hover:bg-white/10 hover:text-white">Services</a>
+      <a href="/pricing" class="rounded-full px-4 py-2 hover:bg-white/10 hover:text-white">Pricing</a>
+      <a href="/contact" class="rounded-full px-4 py-2 hover:bg-white/10 hover:text-white">Contact</a>
+    </nav>
+    <button type="button" class="c-btn c-btn-glow !min-h-11 !px-5 !text-sm" data-open-dialog="consultation">Book a call</button>
+  </header>
+
+  <!-- Hero -->
+  <section class="relative px-5 pb-16 pt-10 text-center sm:px-8 sm:pt-16">
+    <p class="c-glass mx-auto inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-[13px] text-[var(--on-dark-2)]">
+      <span class="size-1.5 rounded-full bg-[var(--accent-bright)] shadow-[0_0_10px_2px_var(--accent-bright)]"></span> Premium global customer support
+    </p>
+    <h1 class="c-display mx-auto mt-6 max-w-[14ch] text-[clamp(2.8rem,7vw,6rem)] font-bold leading-[0.95] tracking-[-0.045em]">
+      Every call answered. <span class="c-gradient-text">Everywhere.</span>
+    </h1>
+    <p class="mx-auto mt-6 max-w-[52ch] text-lg text-[var(--on-dark-muted)]">
+      Call answering, order taking and customer care from one dedicated team — in your brand’s voice, around your hours.
+    </p>
+    <div class="mt-8 flex flex-wrap justify-center gap-3">
+      <button type="button" class="c-btn c-btn-glow" data-open-dialog="consultation">Schedule a demo <ArrowRight class="size-4" /></button>
+      <a href="#life" class="c-btn c-glass">See a call, start to finish</a>
+    </div>
+
+    <!-- Headset + chips -->
+    <div class="relative mx-auto mt-10 max-w-[760px]">
+      <Picture
+        name="hero_global"
+        alt="Customer-support headset in front of an illuminated globe"
+        sizes="(max-width: 767px) 94vw, 760px"
+        width={1200}
+        height={896}
+        priority
+        class="art-tint h-auto w-full artwork-blend"
+      />
+      <div class="c-glass c-float absolute left-0 top-[18%] hidden items-center gap-3 rounded-2xl px-4 py-3 text-left sm:flex" style="--d:0s">
+        <span class="grid size-9 place-items-center rounded-xl bg-[var(--accent)]/20 text-[var(--accent-bright)]"><PhoneIncoming class="size-4" /></span>
+        <span><span class="block text-xs text-[var(--on-dark-muted)]">Incoming call</span><span class="block text-sm font-semibold">Answered in your name</span></span>
+      </div>
+      <div class="c-glass c-float absolute right-0 top-[42%] hidden items-center gap-3 rounded-2xl px-4 py-3 text-left sm:flex" style="--d:-2s">
+        <span class="grid size-9 place-items-center rounded-xl bg-[#22c55e]/15 text-[#4ade80]"><ShoppingBag class="size-4" /></span>
+        <span><span class="block text-xs text-[var(--on-dark-muted)]">Telephone order</span><span class="flex items-center gap-1 text-sm font-semibold">Sent to EPOS <Check class="size-3.5 text-[#4ade80]" /></span></span>
+      </div>
+      <div class="c-glass c-float absolute bottom-[12%] left-[6%] hidden items-center gap-3 rounded-2xl px-4 py-3 text-left sm:flex" style="--d:-4s">
+        <span class="grid size-9 place-items-center rounded-xl bg-white/10 text-white"><FileSpreadsheet class="size-4" /></span>
+        <span><span class="block text-xs text-[var(--on-dark-muted)]">Every morning</span><span class="block text-sm font-semibold">Daily call report</span></span>
+      </div>
+    </div>
+
+    <!-- Waveform -->
+    <div class="mx-auto mt-4 flex h-16 max-w-4xl items-center gap-[3px]" aria-hidden="true">
+      {bars.map((h, i) => <span class="c-bar" style={`--h:${h}%;--i:${i}`} />)}
+    </div>
+  </section>
+
+  <!-- Life of a call -->
+  <section id="life" class="px-5 py-24 sm:px-8">
+    <div class="mx-auto grid max-w-7xl gap-14 lg:grid-cols-[0.9fr_1.1fr]">
+      <div class="lg:sticky lg:top-12 lg:self-start">
+        <p class="text-sm font-medium uppercase tracking-[0.2em] text-[var(--accent-bright)]">The life of a call</p>
+        <h2 class="c-display mt-4 text-[clamp(2.2rem,4.4vw,3.8rem)] font-bold leading-[1] tracking-[-0.04em]">From the first ring to your morning report.</h2>
+        <p class="mt-5 max-w-[44ch] text-lg text-[var(--on-dark-muted)]">Five steps, handled the same way every time — so you can stop watching the phone.</p>
+      </div>
+      <ol class="relative space-y-4 pl-10">
+        <span aria-hidden="true" class="absolute bottom-6 left-[15px] top-6 w-px bg-gradient-to-b from-[var(--accent-bright)] via-[var(--accent-bright)]/40 to-transparent"></span>
+        {
+          life.map((s, i) => (
+            <li class="c-glass relative rounded-3xl p-6">
+              <span class="absolute -left-10 top-6 grid size-8 place-items-center rounded-full bg-[var(--dark)] text-xs font-bold text-[var(--accent-bright)] ring-1 ring-[var(--accent-bright)]/60">{i + 1}</span>
+              <div class="flex items-start gap-4">
+                <span class="grid size-11 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[var(--accent)] to-[var(--accent-2)] text-[var(--on-accent)]"><Icon name={s.icon} class="size-5" /></span>
+                <div>
+                  <h3 class="c-display text-2xl font-semibold tracking-[-0.03em]">{s.t}</h3>
+                  <p class="mt-1.5 text-[var(--on-dark-muted)]">{s.d}</p>
+                </div>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <!-- Services -->
+  <section id="services" class="px-5 py-24 sm:px-8">
+    <div class="mx-auto max-w-7xl">
+      <h2 class="c-display text-center text-[clamp(2.2rem,4.4vw,3.8rem)] font-bold leading-[1] tracking-[-0.04em]">One team. <span class="c-gradient-text">Every channel.</span></h2>
+      <ul class="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {
+          services.map((s, i) => (
+            <li class:list={[(i === 0 || i === services.length - 1) && services.length % 3 === 1 && 'lg:col-span-2']}>
+              <button type="button" data-open-dialog="service" data-service-id={s.id} class="c-glass c-card group flex h-full w-full flex-col rounded-3xl p-7 text-left">
+                <span class="c-ring grid size-14 place-items-center rounded-full">
+                  <Icon name={s.icon} class="size-6 text-[var(--accent-bright)]" />
+                </span>
+                <span class="c-display mt-6 text-xl font-semibold tracking-[-0.02em]">{s.name}</span>
+                <span class="mt-2 text-[15px] leading-relaxed text-[var(--on-dark-muted)]">{s.shortDescription}</span>
+                <span class="mt-auto inline-flex items-center gap-2 pt-6 text-sm font-semibold text-[var(--accent-bright)]">
+                  Learn more <ArrowRight class="size-4 transition-transform group-hover:translate-x-1" />
+                </span>
+              </button>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- Global map -->
+  <section class="px-5 py-24 sm:px-8">
+    <div class="mx-auto max-w-7xl">
+      <div class="c-glass relative overflow-hidden rounded-[32px] p-8 sm:p-14">
+        <div class="relative z-10 max-w-md">
+          <h2 class="c-display text-[clamp(2rem,4vw,3.2rem)] font-bold leading-[1] tracking-[-0.04em]">Global reach. <span class="c-gradient-text">Personal support.</span></h2>
+          <p class="mt-4 text-[var(--on-dark-muted)]">From our London base we support businesses across multiple regions — with the same team, scripts and standards on every call.</p>
+          <button type="button" class="c-btn c-btn-glow mt-8" data-open-dialog="consultation">Discuss your market <ArrowRight class="size-4" /></button>
+        </div>
+        <div class="relative mt-10 lg:absolute lg:inset-y-0 lg:right-0 lg:mt-0 lg:w-[62%]" aria-hidden="true">
+          <div class="relative h-full">
+            <Picture name="world_map" alt="" sizes="(max-width: 1023px) 92vw, 55vw" width={1200} height={675} class="art-tint h-full w-full object-contain opacity-70 artwork-blend" />
+            {pins.map((p, i) => <span class="c-pin" style={`left:${p.x}%;top:${p.y}%;--d:${i * -0.6}s`} />)}
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="px-5 pb-32 pt-8 sm:px-8">
+    <div class="c-border mx-auto max-w-4xl rounded-[32px] p-[1px]">
+      <div class="rounded-[31px] bg-[var(--dark)] px-8 py-14 text-center sm:px-14">
+        <h2 class="c-display text-[clamp(2.2rem,5vw,4rem)] font-bold leading-[1] tracking-[-0.045em]">Ready when your phone is.</h2>
+        <p class="mx-auto mt-4 max-w-[46ch] text-[var(--on-dark-muted)]">{contact.hours}</p>
+        <div class="mt-8 flex flex-wrap justify-center gap-3">
+          <button type="button" class="c-btn c-btn-glow" data-open-dialog="consultation">Book a consultation <ArrowRight class="size-4" /></button>
+          <a href={`mailto:${contact.email}`} class="c-btn c-glass">{contact.email.toLowerCase()}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</ConceptLayout>
+
+<style is:global>
+  body.concept-c {
+    background: var(--dark);
+    color: #f5f5f4;
+    font-family: Inter, system-ui, sans-serif;
+  }
+  .concept-c .c-display,
+  .concept-c h1,
+  .concept-c h2,
+  .concept-c h3 { font-family: 'Space Grotesk', system-ui, sans-serif; }
+</style>
+
+<style>
+  :global(.art-tint) { filter: hue-rotate(var(--art-hue, 0deg)); }
+  .c-glass {
+    background: rgb(255 255 255 / 0.045);
+    border: 1px solid rgb(255 255 255 / 0.09);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+  .c-gradient-text {
+    background: linear-gradient(100deg, var(--accent), var(--accent-bright) 50%, var(--accent-2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .c-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 52px;
+    padding: 0 24px;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 15px;
+    color: #fff;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+  }
+  .c-btn:hover { transform: translateY(-2px); }
+  .c-btn-glow {
+    background: linear-gradient(100deg, var(--accent), color-mix(in srgb, var(--accent) 78%, white));
+    color: var(--on-accent);
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.15) inset, 0 12px 36px -8px rgb(var(--accent-rgb) / 0.7);
+  }
+  .c-card { transition: border-color 0.3s ease, background-color 0.3s ease, transform 0.3s ease; }
+  .c-card:hover { border-color: rgb(var(--accent-rgb) / 0.5); background: rgb(var(--accent-rgb) / 0.06); transform: translateY(-3px); }
+  .c-ring { background: radial-gradient(circle, rgb(var(--accent-rgb) / 0.18), transparent 70%); box-shadow: inset 0 0 0 1px rgb(var(--accent-rgb) / 0.45); }
+  .c-border { background: linear-gradient(120deg, var(--accent), rgb(255 255 255 / 0.1) 40%, rgb(255 255 255 / 0.05) 60%, var(--accent-2)); }
+  .c-bar {
+    flex: 1;
+    height: var(--h);
+    border-radius: 99px;
+    background: linear-gradient(to top, var(--accent), var(--accent-2));
+    opacity: 0.8;
+    animation: c-wave 1.4s ease-in-out infinite alternate;
+    animation-delay: calc(var(--i) * -0.045s);
+  }
+  @keyframes c-wave {
+    from { transform: scaleY(0.25); opacity: 0.4; }
+    to { transform: scaleY(1); opacity: 0.9; }
+  }
+  .c-float { animation: c-float 6s ease-in-out infinite; animation-delay: var(--d); }
+  @keyframes c-float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+  .c-pin {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    margin: -5px 0 0 -5px;
+    border-radius: 50%;
+    background: var(--accent-bright);
+    box-shadow: 0 0 12px 3px rgb(var(--accent-rgb) / 0.8);
+  }
+  .c-pin::after {
+    content: '';
+    position: absolute;
+    inset: -10px;
+    border-radius: 50%;
+    border: 1px solid var(--accent-bright);
+    animation: c-pulse 2.4s ease-out infinite;
+    animation-delay: var(--d);
+  }
+  @keyframes c-pulse {
+    from { transform: scale(0.3); opacity: 1; }
+    to { transform: scale(2.2); opacity: 0; }
+  }
+  .c-grain {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .c-bar, .c-float, .c-pin::after { animation: none; }
+  }
+</style>

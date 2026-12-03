@@ -1,0 +1,14 @@
+---
+import { ArrowRight, LoaderCircle } from '@lucide/astro';
+interface Props {
+  label: string;
+  loading: string;
+  class?: string;
+}
+const { label, loading, class: className = 'w-full' } = Astro.props;
+---
+
+<button type="submit" class:list={['btn btn-glow', className]} data-submit>
+  <span data-idle class="inline-flex items-center gap-2">{label} <ArrowRight class="size-4" /></span>
+  <span data-busy hidden class="inline-flex items-center gap-2"><LoaderCircle class="size-4 animate-spin" /> {loading}</span>
+</button>

@@ -1,0 +1,64 @@
+---
+import FormShell from './FormShell.astro';
+import SubmitButton from './SubmitButton.astro';
+import Field from '../ui/Field.astro';
+import type { IndustryItem, ServiceItem } from '../../lib/types';
+
+interface Props {
+  services: ServiceItem[];
+  industries: IndustryItem[];
+  prefix?: string;
+}
+const { services, industries, prefix = 'demo' } = Astro.props;
+const id = (k: string) => `${prefix}-${k}`;
+
+// Industry cards also open this form, so they need matching options
+// (previously an industry pre-fill silently fell back to the first service).
+const solutionOptions = [
+  ...services.map((s) => s.name),
+  'Complete All-In-One Package',
+  'Custom Communication Setup',
+];
+const industryOptions = industries.map((i) => `${i.name} support`);
+---
+
+<FormShell
+  type="demo"
+  successTitle="Consultation Confirmed"
+  successText="Your consultation request has been received by our global operations team. We will send a calendar invitation to your email shortly."
+>
+  <div class="grid gap-4 sm:grid-cols-2">
+    <Field id={id('name')} name="fullName" label="Full Name" required autocomplete="name" placeholder="Your full name" maxlength={120} />
+    <Field id={id('company')} name="companyName" label="Company Name" required autocomplete="organization" placeholder="Your company name" maxlength={160} />
+    <Field id={id('email')} name="email" type="email" inputmode="email" label="Business Email" required autocomplete="email" placeholder="you@company.com" />
+    <Field id={id('phone')} name="phone" type="tel" inputmode="tel" label="Phone Number" autocomplete="tel" placeholder="Contact phone number" />
+    <Field id={id('date')} name="preferredDate" type="date" label="Preferred Date" />
+    <Field
+      id={id('time')}
+      name="preferredTime"
+      as="select"
+      label="Preferred Time Window"
+      options={['Morning (09:00 - 12:00)', 'Early Afternoon (12:00 - 15:00)', 'Late Afternoon (15:00 - 18:00)', { value: 'Anytime', label: 'Anytime during business hours' }]}
+    />
+    <Field
+      id={id('size')}
+      name="numberOfEmployees"
+      as="select"
+      label="Team Size"
+      options={['1-10 Employees', '11-50 Employees', '51-200 Employees', '200+ Enterprise']}
+    />
+    <div>
+      <label for={id('service')} class="field-label">Solution Required</label>
+      <select id={id('service')} name="serviceRequired" class="field" data-service-select>
+        <optgroup label="Solutions">
+          {solutionOptions.map((o) => <option value={o}>{o}</option>)}
+        </optgroup>
+        <optgroup label="Industry setup">
+          {industryOptions.map((o) => <option value={o}>{o}</option>)}
+        </optgroup>
+      </select>
+    </div>
+  </div>
+  <Field id={id('message')} name="message" as="textarea" rows={3} label="Brief Overview of Your Needs" placeholder="Call volume estimates, operating hours, or key goals..." maxlength={3000} />
+  <SubmitButton label="Book Consultation" loading="Booking Consultation…" />
+  </FormShell>

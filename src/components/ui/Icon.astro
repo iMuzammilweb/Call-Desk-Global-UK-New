@@ -1,0 +1,33 @@
+---
+/**
+ * Renders a Lucide icon by name, e.g. <Icon name="PhoneCall" />.
+ * Names come from the database (services, navbar), so unknown or legacy
+ * names fall back gracefully instead of breaking the page.
+ */
+import * as lucide from '@lucide/astro';
+
+interface Props {
+  name?: string;
+  class?: string;
+  size?: number;
+  strokeWidth?: number;
+}
+
+const { name = 'Circle', class: className = 'size-5', size, strokeWidth = 1.75 } = Astro.props;
+
+// Legacy names used by older data -> current Lucide names.
+const ALIASES: Record<string, string> = {
+  BarChart3: 'ChartColumn',
+  BarChart2: 'ChartNoAxesColumn',
+  HelpCircle: 'CircleHelp',
+  CheckCircle: 'CircleCheck',
+  Home: 'House',
+  Sliders: 'SlidersHorizontal',
+};
+
+const registry = lucide as unknown as Record<string, any>;
+const resolved = registry[name] ? name : ALIASES[name] && registry[ALIASES[name]] ? ALIASES[name] : 'Circle';
+const Component = registry[resolved];
+---
+
+<Component class={className} size={size} stroke-width={strokeWidth} aria-hidden="true" />

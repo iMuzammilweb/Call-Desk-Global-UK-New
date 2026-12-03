@@ -1,0 +1,270 @@
+---
+import { ArrowRight, ChevronDown, CircleUserRound, Menu, Search, X } from '@lucide/astro';
+import Logo from './ui/Logo.astro';
+import Icon from './ui/Icon.astro';
+import { isNavActive, navHref } from '../lib/site';
+import type { NavbarConfig } from '../lib/types';
+
+interface Props {
+  navbar: NavbarConfig;
+}
+
+const { navbar } = Astro.props;
+const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
+const styles = navbar.styles;
+
+const items = (navbar.items || [])
+  .filter((it) => it.enabled !== false)
+  .filter((it) => !it.roles || it.roles.length === 0 || it.roles.includes('all') || it.roles.includes('guest'))
+  .sort((a, b) => (a.order || 0) - (b.order || 0))
+  .map((it) => ({
+    ...it,
+    href: navHref(it),
+    active: isNavActive(it, currentPath),
+    children: (it.children || [])
+      .filter((c) => c.enabled !== false)
+      .sort((a, b) => (a.order || 0) - (b.order || 0))
+      .map((c) => ({ ...c, href: navHref(c) })),
+  }));
+
+const rawCta = styles?.demoButtonText || 'Book a Consultation';
+const ctaLabel = rawCta === rawCta.toUpperCase() ? 'Book a Consultation' : rawCta;
+const showCta = styles?.showDemoButton !== false;
+const externalAttrs = (it: { targetType: string; openInNewTab?: boolean }) =>
+  it.targetType === 'external' && it.openInNewTab ? { target: '_blank', rel: 'noopener noreferrer' } : {};
+---
+
+<header id="site-header" class="site-header sticky top-0 z-50 pt-[env(safe-area-inset-top)]">
+  <div class="bar">
+    <div class="mx-auto flex h-[76px] max-w-7xl items-center justify-between gap-4 px-5 sm:px-8">
+      <a href="/" class="relative z-10 shrink-0" aria-label="Callingdesk Global — home">
+        <Logo />
+      </a>
+
+      <!-- Desktop: glass pill nav -->
+      <nav aria-label="Main" class="hidden lg:block">
+        <ul class="glass flex items-center gap-1 rounded-full p-1 text-sm !shadow-none">
+          {
+            items.map((item) => (
+              <li class="nav-item relative" data-dropdown={item.children.length ? '' : undefined}>
+                <span class="flex items-center">
+                  <a
+                    href={item.href}
+                    {...externalAttrs(item)}
+                    aria-current={item.active ? 'page' : undefined}
+                    class:list={[
+                      'rounded-full px-4 py-2 font-medium transition-colors',
+                      item.active ? 'bg-accent/15 text-accent-text' : 'text-muted hover:bg-surface hover:text-fg',
+                      item.children.length > 0 && '!pr-1.5',
+                    ]}
+                  >
+                    {item.label}
+                  </a>
+                  {item.children.length > 0 && (
+                    <button
+                      type="button"
+                      class="dd-toggle grid h-9 w-7 place-items-center rounded-full text-muted hover:text-fg"
+                      aria-expanded="false"
+                      aria-controls={`menu-${item.id}`}
+                      aria-label={`Show ${item.label} menu`}
+                      data-dropdown-toggle
+                    >
+                      <ChevronDown class="size-3.5 transition-transform duration-200" />
+                    </button>
+                  )}
+                </span>
+                {item.children.length > 0 && (
+                  <div id={`menu-${item.id}`} class="dd-panel">
+                    <ul class="rounded-3xl border border-line bg-surface-strong p-2 shadow-[0_30px_60px_-24px_rgb(0_0_0/0.55)]">
+                      {item.children.map((sub) => (
+                        <li>
+                          <a href={sub.href} {...externalAttrs(sub)} class="group/sub flex items-start gap-3 rounded-2xl p-2.5 transition-colors hover:bg-surface">
+                            <span class="icon-ring size-9 shrink-0">
+                              <Icon name={sub.icon || 'Layers'} class="size-4" />
+                            </span>
+                            <span class="min-w-0">
+                              <span class="block font-display text-[15px] font-semibold tracking-[-0.01em] group-hover/sub:text-accent-text">{sub.label}</span>
+                              {sub.description && <span class="block text-[13px] leading-snug text-muted">{sub.description}</span>}
+                            </span>
+                          </a>
+                        </li>
+                      ))}
+                      <li class="mt-1 border-t border-line pt-1">
+                        <a href={item.href} class="flex items-center justify-between rounded-2xl px-3 py-2.5 text-sm font-semibold text-accent-text hover:bg-surface">
+                          View all solutions <ArrowRight class="size-4" />
+                        </a>
+                      </li>
+                    </ul>
+                  </div>
+                )}
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+
+      <div class="relative z-10 flex items-center gap-2">
+        <button type="button" class="icon-btn" aria-label="Search the site" data-open-dialog="search">
+          <Search class="size-[18px]" />
+        </button>
+        <a href="/portal" class="icon-btn" aria-label="Client login" title="Client login">
+          <CircleUserRound class="size-[18px]" />
+        </a>
+        {
+          showCta && (
+            <button type="button" class="btn btn-glow btn-sm hidden sm:inline-flex" data-open-dialog="consultation">
+              {ctaLabel}
+            </button>
+          )
+        }
+        <button type="button" id="mobile-menu-toggle" class="icon-btn lg:hidden" aria-expanded="false" aria-controls="mobile-nav" aria-label="Open menu">
+          <Menu class="i-open size-5" />
+          <X class="i-close size-5" />
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile full-screen menu (outside .bar so its blur can't trap the fixed overlay) -->
+  <nav id="mobile-nav" aria-label="Mobile" class="mobile-nav lg:hidden">
+    <ul class="space-y-1">
+      {
+        items.map((item) => (
+          <li>
+            <a
+              href={item.href}
+              {...externalAttrs(item)}
+              aria-current={item.active ? 'page' : undefined}
+              class:list={['block py-1.5 font-display text-[clamp(2rem,8.5vw,3rem)] font-bold tracking-[-0.04em]', item.active ? 'grad-text' : 'text-fg']}
+            >
+              {item.label}
+            </a>
+            {item.children.length > 0 && (
+              <ul class="mb-3 mt-1 grid gap-1 border-l border-line pl-4">
+                {item.children.map((sub) => (
+                  <li>
+                    <a href={sub.href} class="flex items-center gap-3 py-1.5 text-[15px] text-muted hover:text-fg">
+                      <Icon name={sub.icon || 'Layers'} class="size-4 text-accent-text" />
+                      {sub.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </li>
+        ))
+      }
+    </ul>
+    {
+      showCta && (
+        <button type="button" class="btn btn-glow mt-8 w-full" data-open-dialog="consultation">
+          {ctaLabel} <ArrowRight class="size-4" />
+        </button>
+      )
+    }
+    <a href="/portal" class="btn btn-glass mt-3 w-full"><CircleUserRound class="size-4" /> Client Login</a>
+  </nav>
+</header>
+
+<style>
+  .bar { border-bottom: 1px solid transparent; transition: background-color 0.3s ease, border-color 0.3s ease; }
+  .site-header.scrolled .bar,
+  .site-header.open .bar {
+    background: color-mix(in srgb, var(--t-bg) 82%, transparent);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom-color: var(--t-line);
+  }
+  .site-header.open .bar { background: var(--t-bg); }
+
+  .dd-panel {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    width: 22rem;
+    padding-top: 12px;
+    transform: translate(-50%, 6px);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s linear 0.2s;
+  }
+  .nav-item:hover .dd-panel,
+  .nav-item:focus-within .dd-panel,
+  .nav-item[data-open] .dd-panel {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, 0);
+    transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s;
+  }
+  .nav-item:hover .dd-toggle :global(svg),
+  .nav-item[data-open] .dd-toggle :global(svg) { transform: rotate(180deg); }
+
+  .i-close { display: none; }
+  .open .i-open { display: none; }
+  .open .i-close { display: block; }
+
+  .mobile-nav {
+    position: fixed;
+    inset: calc(76px + env(safe-area-inset-top)) 0 0 0;
+    z-index: 40;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 24px clamp(20px, 6vw, 40px) calc(40px + env(safe-area-inset-bottom));
+    background: var(--t-bg);
+    clip-path: inset(0 0 100% 0);
+    visibility: hidden;
+    transition: clip-path 0.5s cubic-bezier(0.76, 0, 0.24, 1), visibility 0s linear 0.5s;
+  }
+  .open .mobile-nav { clip-path: inset(0 0 0 0); visibility: visible; transition: clip-path 0.5s cubic-bezier(0.76, 0, 0.24, 1), visibility 0s; }
+</style>
+
+<script>
+  const header = document.getElementById('site-header');
+  const toggle = document.getElementById('mobile-menu-toggle');
+  const mobileNav = document.getElementById('mobile-nav');
+
+  const onScroll = () => header?.classList.toggle('scrolled', window.scrollY > 12);
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  const setOpen = (open: boolean) => {
+    header?.classList.toggle('open', open);
+    toggle?.setAttribute('aria-expanded', String(open));
+    toggle?.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    document.documentElement.style.overflow = open ? 'hidden' : '';
+  };
+  toggle?.addEventListener('click', () => setOpen(!header?.classList.contains('open')));
+  mobileNav?.addEventListener('click', (e) => {
+    if ((e.target as HTMLElement).closest('a, button')) setOpen(false);
+  });
+  window.matchMedia('(min-width: 1024px)').addEventListener('change', (e) => e.matches && setOpen(false));
+
+  // Desktop dropdown: hover/focus open it in CSS; the chevron adds click support.
+  const closeDropdowns = (except?: Element | null) => {
+    document.querySelectorAll('[data-dropdown][data-open]').forEach((el) => {
+      if (el === except) return;
+      el.removeAttribute('data-open');
+      el.querySelector('[data-dropdown-toggle]')?.setAttribute('aria-expanded', 'false');
+    });
+  };
+  document.querySelectorAll<HTMLButtonElement>('[data-dropdown-toggle]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const li = btn.closest('[data-dropdown]');
+      const open = !li?.hasAttribute('data-open');
+      closeDropdowns(li);
+      li?.toggleAttribute('data-open', open);
+      btn.setAttribute('aria-expanded', String(open));
+    });
+  });
+  document.addEventListener('click', (e) => {
+    if (!(e.target as HTMLElement).closest('[data-dropdown]')) closeDropdowns();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    closeDropdowns();
+    if (header?.classList.contains('open')) {
+      setOpen(false);
+      toggle?.focus();
+    }
+  });
+</script>

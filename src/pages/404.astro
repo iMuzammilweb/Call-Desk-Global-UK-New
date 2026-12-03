@@ -1,0 +1,24 @@
+---
+import { ArrowLeft } from '@lucide/astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+Astro.response.status = 404;
+const bars = Array.from({ length: 40 }, (_, i) => (i % 9 === 4 ? 6 : 10 + ((i * 13) % 30)));
+---
+
+<BaseLayout title="Page Not Found | Callingdesk Global" description="The requested page could not be found." noindex ctaBand={false}>
+  <section class="flex min-h-[70svh] items-center px-5 py-20 text-center">
+    <div class="mx-auto max-w-2xl">
+      <p class="badge">Callingdesk Global</p>
+      <h1 class="display-xl mt-6">Page <span class="grad-text">Not Found</span></h1>
+      <div class="mx-auto mt-8 flex h-10 max-w-md items-center gap-[3px] opacity-60" aria-hidden="true">
+        {bars.map((h) => <span class="flex-1 rounded-full bg-accent" style={`height:${h}%`} />)}
+      </div>
+      <p class="mx-auto mt-8 max-w-[52ch] text-lg text-muted">
+        The requested view could not be located. Return to the main Callingdesk Global overview to explore our services and pricing plans.
+      </p>
+      <div class="mt-8 flex justify-center">
+        <a href="/" class="btn btn-glow"><ArrowLeft class="size-4" /> Return to Home</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

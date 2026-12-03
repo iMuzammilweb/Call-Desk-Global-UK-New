@@ -1,0 +1,38 @@
+---
+/** "How We Work" — onboarding steps from the CMS (content.howItWorks), original headings. */
+import { ArrowRight } from '@lucide/astro';
+import Timeline from './Timeline.astro';
+import { titleCase } from '../../lib/site';
+import type { WebsiteContent } from '../../lib/types';
+
+interface Props {
+  howItWorks?: WebsiteContent['howItWorks'];
+}
+const { howItWorks } = Astro.props;
+
+const DEFAULT_STEPS = [
+  { stepNumber: '01', title: 'Connect', description: 'Understand your business goals, call volume, and customer support requirements.' },
+  { stepNumber: '02', title: 'Customize', description: 'Configure branded call workflows, order scripts, and reporting preferences.' },
+  { stepNumber: '03', title: 'Support', description: 'Handle customer communications professionally and consistently every day.' },
+  { stepNumber: '04', title: 'Grow', description: 'Strengthen customer satisfaction, order conversion, and operational visibility.' },
+];
+const icons = ['PhoneCall', 'SlidersHorizontal', 'Headphones', 'TrendingUp'];
+const steps = (howItWorks?.steps?.length ? howItWorks.steps : DEFAULT_STEPS).map((s, i) => ({
+  t: `${s.stepNumber || String(i + 1).padStart(2, '0')} — ${titleCase(s.title || DEFAULT_STEPS[i]?.title || '')}`,
+  d: s.description || DEFAULT_STEPS[i]?.description || '',
+  icon: icons[i % icons.length],
+}));
+---
+
+<Timeline
+  id="how-it-works-section"
+  eyebrow="Onboarding Process"
+  title="How We"
+  accent="Work"
+  intro="A clear four-step onboarding flow from first consultation to daily live operations."
+  steps={steps}
+  numbered={false}
+  class="on-white"
+>
+  <button type="button" class="btn btn-glow mt-8" data-open-dialog="consultation">Book a Consultation <ArrowRight class="size-4" /></button>
+</Timeline>

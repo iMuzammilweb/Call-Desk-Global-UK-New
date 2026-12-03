@@ -1,0 +1,40 @@
+---
+import { Plus } from '@lucide/astro';
+import SectionHeader from '../ui/SectionHeader.astro';
+import { FAQS } from '../../lib/faqs';
+
+interface Props {
+  hours?: string;
+}
+const faqs = FAQS(Astro.props.hours);
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.question,
+    acceptedAnswer: { '@type': 'Answer', text: f.answer },
+  })),
+};
+---
+
+<section id="faq-section" class="on-white px-5 py-20 sm:px-8 sm:py-28">
+  <div class="mx-auto max-w-3xl">
+    <SectionHeader eyebrow="Frequently Asked Questions" title="Common" accent="Questions" intro="Clear answers on how Callingdesk Global supports your calls, orders, and customer operations." />
+    <div class="space-y-3" data-reveal>
+      {
+        faqs.map((faq) => (
+          <details id={faq.id} class="glass group scroll-mt-28 rounded-3xl !shadow-none open:border-accent/50">
+            <summary class="flex cursor-pointer items-center justify-between gap-6 px-6 py-5">
+              <h3 class="font-display text-[1.05rem] font-semibold leading-snug tracking-[-0.015em] sm:text-lg">{faq.question}</h3>
+              <span class="icon-ring size-9 shrink-0 transition-transform duration-300 group-open:rotate-45"><Plus class="size-4" /></span>
+            </summary>
+            <p class="px-6 pb-6 text-muted">{faq.answer}</p>
+          </details>
+        ))
+      }
+    </div>
+  </div>
+  <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+</section>

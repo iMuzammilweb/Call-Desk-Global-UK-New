@@ -1,0 +1,263 @@
+---
+/**
+ * Concept A — "Live Desk"
+ * Light, warm and product-like: the hero shows what Callingdesk actually does
+ * as live UI (an answered call, an order ticket, a daily report) instead of a
+ * stock image. Services sit in a bento grid with small CSS illustrations.
+ */
+import { ArrowRight, ArrowUpRight, Check, Phone, PhoneIncoming, Play } from '@lucide/astro';
+import ConceptLayout from '../../layouts/ConceptLayout.astro';
+import Icon from '../../components/ui/Icon.astro';
+import { getSiteData, telHref, titleCase } from '../../lib/site';
+
+const { services, brands, contact } = getSiteData();
+const brandNames = brands.slice(0, 6).map((b) => titleCase((b.logoText || b.name).replace(/\s+/g, ' ').trim()));
+
+const steps = [
+  { icon: 'PhoneIncoming', t: 'Your phone rings', d: 'Calls divert to us during the hours you choose — peak times, evenings or all day.' },
+  { icon: 'Headphones', t: 'We answer as you', d: 'Your greeting, your menu, your tone. Callers never know it isn’t your own team.' },
+  { icon: 'ShoppingCart', t: 'Orders go straight in', d: 'Orders are checked, upsold and keyed into your EPOS or third-party system.' },
+  { icon: 'FileText', t: 'You get the report', d: 'A daily Excel call log and a monthly progress report land in your inbox.' },
+];
+
+// Bento layout: [col-span, row-span, tone]
+const bento: [string, string, 'white' | 'peach' | 'ink'][] = [
+  ['lg:col-span-2', 'lg:row-span-2', 'ink'],
+  ['', '', 'white'],
+  ['', '', 'peach'],
+  ['', '', 'white'],
+  ['', '', 'white'],
+  ['lg:col-span-2', '', 'peach'],
+  ['lg:col-span-2', '', 'white'],
+];
+---
+
+<ConceptLayout title="Live Desk" current="a" fonts="family=Plus+Jakarta+Sans:wght@400;500;600;700;800" bodyClass="concept-a">
+  <!-- Floating pill nav -->
+  <header class="sticky top-3 z-50 px-3 sm:top-5">
+    <nav class="mx-auto flex max-w-6xl items-center justify-between gap-4 rounded-full border border-black/5 bg-white/85 py-2 pl-5 pr-2 shadow-[0_10px_30px_-12px_rgb(27_26_23/0.18)] backdrop-blur-xl" aria-label="Main">
+      <a href="/" class="text-[19px] font-extrabold tracking-[-0.04em]">callingdesk<span class="text-[var(--accent)]">.</span></a>
+      <ul class="hidden items-center gap-1 text-[14px] font-semibold text-[var(--muted)] md:flex">
+        <li><a class="rounded-full px-4 py-2 hover:bg-[var(--bg)] hover:text-[var(--ink)]" href="#how">How it works</a></li>
+        <li><a class="rounded-full px-4 py-2 hover:bg-[var(--bg)] hover:text-[var(--ink)]" href="#services">Services</a></li>
+        <li><a class="rounded-full px-4 py-2 hover:bg-[var(--bg)] hover:text-[var(--ink)]" href="/pricing">Pricing</a></li>
+        <li><a class="rounded-full px-4 py-2 hover:bg-[var(--bg)] hover:text-[var(--ink)]" href="/contact">Contact</a></li>
+      </ul>
+      <button type="button" class="a-btn a-btn-dark !min-h-10 !px-5 !text-[13px]" data-open-dialog="consultation">Book a call</button>
+    </nav>
+  </header>
+
+  <!-- Hero -->
+  <section class="relative overflow-hidden px-5 pb-20 pt-14 sm:pt-20">
+    <div class="mx-auto grid max-w-6xl items-center gap-14 lg:grid-cols-[1.05fr_1fr]">
+      <div>
+        <p class="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-[13px] font-semibold text-[var(--muted)] shadow-sm">
+          <span class="relative flex size-2"><span class="absolute inline-flex size-full animate-ping rounded-full bg-[#1f9d55] opacity-60"></span><span class="relative inline-flex size-2 rounded-full bg-[#1f9d55]"></span></span>
+          Lines open · {contact.hours.split('|')[0].trim()}
+        </p>
+        <h1 class="mt-6 text-[clamp(2.6rem,6vw,4.6rem)] font-extrabold leading-[1] tracking-[-0.045em]">
+          Never miss<br />another <span class="a-underline">order.</span>
+        </h1>
+        <p class="mt-6 max-w-[44ch] text-lg leading-relaxed text-[var(--muted)]">
+          We answer your calls in your name, take orders straight into your EPOS and send you the numbers every morning. You just keep cooking.
+        </p>
+        <div class="mt-8 flex flex-wrap items-center gap-3">
+          <button type="button" class="a-btn a-btn-orange" data-open-dialog="consultation">Book a free consultation <ArrowRight class="size-4" /></button>
+          <a href={telHref(contact.phone)} class="a-btn a-btn-ghost"><Phone class="size-4" /> {contact.phone}</a>
+        </div>
+        {
+          brandNames.length > 0 && (
+            <div class="mt-12">
+              <p class="text-xs font-bold uppercase tracking-[0.14em] text-[var(--muted-3)]">Answering for</p>
+              <ul class="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-[15px] font-bold text-[var(--muted-2)]">
+                {brandNames.map((n) => <li>{n}</li>)}
+              </ul>
+            </div>
+          )
+        }
+      </div>
+
+      <!-- Live UI stack -->
+      <div class="relative mx-auto h-[560px] w-full max-w-[500px]" aria-hidden="true">
+        <div class="absolute inset-8 rounded-full bg-[var(--glow)] blur-3xl"></div>
+
+        <div class="a-card absolute left-0 top-6 w-[86%] -rotate-2 p-5">
+          <div class="flex items-center gap-3">
+            <span class="grid size-11 place-items-center rounded-full bg-[var(--accent-soft-2)] text-[var(--accent-ink)]"><PhoneIncoming class="size-5" /></span>
+            <div class="flex-1">
+              <p class="text-[13px] font-semibold text-[var(--muted-2)]">Incoming · Restaurant line</p>
+              <p class="font-bold">Answered by Callingdesk</p>
+            </div>
+            <span class="rounded-full bg-[#e7f6ee] px-2.5 py-1 text-xs font-bold text-[#1f7a45]">Live</span>
+          </div>
+          <div class="mt-5 flex h-10 items-end gap-[3px]">
+            {Array.from({ length: 38 }).map((_, i) => <span class="a-wave" style={`--i:${i};--h:${22 + ((i * 37) % 78)}%`} />)}
+          </div>
+          <p class="mt-3 text-[13px] text-[var(--muted-2)]">“Good evening, thank you for calling — what can I get for you?”</p>
+        </div>
+
+        <div class="a-card absolute right-0 top-[190px] z-10 w-[70%] rotate-2 p-5">
+          <div class="flex items-center justify-between">
+            <p class="font-bold">Telephone order</p>
+            <span class="text-xs font-semibold text-[var(--muted-3)]">Example</span>
+          </div>
+          <ul class="mt-3 space-y-2 text-[14px]">
+            <li class="flex justify-between"><span>Mixed grill platter</span><span class="font-semibold">×1</span></li>
+            <li class="flex justify-between"><span>Garlic naan</span><span class="font-semibold">×2</span></li>
+            <li class="flex justify-between text-[var(--accent-ink)]"><span>+ Mango lassi <em class="not-italic text-[var(--muted-3)]">(upsell)</em></span><span class="font-semibold">×1</span></li>
+          </ul>
+          <p class="mt-4 flex items-center gap-2 rounded-xl bg-[#e7f6ee] px-3 py-2 text-[13px] font-bold text-[#1f7a45]"><Check class="size-4" /> Sent to EPOS · allergies checked</p>
+        </div>
+
+        <div class="a-card absolute bottom-0 left-0 w-[54%] -rotate-3 p-5">
+          <p class="text-[13px] font-semibold text-[var(--muted-2)]">Your morning report</p>
+          <div class="mt-3 flex h-20 items-end gap-2">
+            {[38, 55, 46, 70, 62, 88, 76].map((h) => <span class="flex-1 rounded-t-md bg-[var(--accent)]" style={`height:${h}%; opacity:${0.35 + h / 160}`} />)}
+          </div>
+          <p class="mt-2 text-xs text-[var(--muted-3)]">Calls handled · last 7 days</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How it works -->
+  <section id="how" class="bg-white px-5 py-20 sm:py-28">
+    <div class="mx-auto max-w-6xl">
+      <div class="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+        <h2 class="max-w-[16ch] text-[clamp(2rem,4vw,3.2rem)] font-extrabold leading-[1.02] tracking-[-0.04em]">What happens when your phone rings</h2>
+        <button type="button" class="a-btn a-btn-ghost" data-open-dialog="consultation"><Play class="size-4" /> Walk me through it</button>
+      </div>
+      <ol class="mt-14 grid gap-4 md:grid-cols-4">
+        {
+          steps.map((s, i) => (
+            <li class="relative rounded-3xl bg-[var(--bg)] p-6">
+              <span class="grid size-12 place-items-center rounded-2xl bg-white text-[var(--accent-ink)] shadow-sm">
+                <Icon name={s.icon} class="size-5" />
+              </span>
+              <span class="absolute right-6 top-6 text-sm font-extrabold text-[var(--muted-4)]">0{i + 1}</span>
+              <h3 class="mt-10 text-lg font-bold tracking-[-0.02em]">{s.t}</h3>
+              <p class="mt-2 text-[15px] leading-relaxed text-[var(--muted)]">{s.d}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <!-- Bento services -->
+  <section id="services" class="px-5 py-20 sm:py-28">
+    <div class="mx-auto max-w-6xl">
+      <h2 class="max-w-[18ch] text-[clamp(2rem,4vw,3.2rem)] font-extrabold leading-[1.02] tracking-[-0.04em]">
+        Everything your front desk does — <span class="text-[var(--accent-ink)]">without the front desk.</span>
+      </h2>
+      <ul class="mt-12 grid auto-rows-[minmax(210px,auto)] gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {
+          services.map((s, i) => {
+            const [col, row, tone] = bento[i % bento.length];
+            const toneCls =
+              tone === 'ink' ? 'bg-[var(--ink)] text-white' : tone === 'peach' ? 'bg-[var(--accent-soft)]' : 'bg-white';
+            return (
+              <li class:list={['group relative flex flex-col justify-between overflow-hidden rounded-3xl p-6', col, row, toneCls]}>
+                <div>
+                  <span class:list={['grid size-11 place-items-center rounded-2xl', tone === 'ink' ? 'bg-[var(--accent)] text-[var(--on-accent)]' : 'bg-[var(--ink)] text-white']}>
+                    <Icon name={s.icon} class="size-5" />
+                  </span>
+                  <h3 class:list={['mt-5 font-bold tracking-[-0.02em]', tone === 'ink' ? 'text-[clamp(1.6rem,2.6vw,2.2rem)] leading-tight' : 'text-xl']}>{s.name}</h3>
+                  <p class:list={['mt-2 text-[15px] leading-relaxed', tone === 'ink' ? 'max-w-[38ch] text-[var(--on-dark-2)]' : 'text-[var(--muted)]']}>{s.shortDescription}</p>
+                </div>
+                <button
+                  type="button"
+                  class:list={['mt-6 inline-flex items-center gap-2 self-start text-sm font-bold after:absolute after:inset-0', tone === 'ink' ? 'text-[var(--accent-bright)]' : 'text-[var(--accent-ink)]']}
+                  data-open-dialog="service"
+                  data-service-id={s.id}
+                >
+                  Learn more <ArrowUpRight class="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                </button>
+              </li>
+            );
+          })
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="px-5 pb-28">
+    <div class="relative mx-auto max-w-6xl overflow-hidden rounded-[36px] bg-[var(--accent)] px-7 py-14 text-[var(--on-accent)] sm:px-14 sm:py-20">
+      <div aria-hidden="true" class="absolute -right-24 -top-24 size-80 rounded-full border-[40px] border-white/15"></div>
+      <div aria-hidden="true" class="absolute -bottom-32 right-40 size-72 rounded-full bg-white/10"></div>
+      <div class="relative grid items-end gap-10 lg:grid-cols-[1.3fr_1fr]">
+        <div>
+          <h2 class="text-[clamp(2.2rem,5vw,4rem)] font-extrabold leading-[0.98] tracking-[-0.045em]">Put your phones<br />in safe hands.</h2>
+          <p class="mt-5 max-w-[42ch] text-lg font-medium">Calls, orders, campaigns and reports — one team, one plan, quoted around your call volume.</p>
+        </div>
+        <div class="flex flex-col gap-3 sm:flex-row lg:flex-col lg:items-end">
+          <button type="button" class="a-btn a-btn-dark" data-open-dialog="consultation">Book a free consultation <ArrowRight class="size-4" /></button>
+          <a href={telHref(contact.phone)} class="text-2xl font-extrabold tracking-[-0.03em] underline decoration-2 underline-offset-4">{contact.phone}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="border-t border-black/5 bg-white px-5 py-10 text-sm text-[var(--muted-2)]">
+    <div class="mx-auto flex max-w-6xl flex-col justify-between gap-4 sm:flex-row">
+      <p class="font-extrabold text-[var(--ink)]">callingdesk<span class="text-[var(--accent)]">.</span> global</p>
+      <p>{contact.email} · {contact.address}</p>
+    </div>
+  </footer>
+</ConceptLayout>
+
+<style is:global>
+  body.concept-a {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  }
+  body.concept-a h1,
+  body.concept-a h2,
+  body.concept-a h3 { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+</style>
+
+<style>
+  .a-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 52px;
+    padding: 0 24px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 15px;
+    cursor: pointer;
+    transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .a-btn:hover { transform: translateY(-2px); }
+  .a-btn-orange { background: var(--accent); color: var(--on-accent); box-shadow: 0 12px 24px -10px rgb(var(--accent-rgb) / 0.7); }
+  .a-btn-dark { background: var(--ink); color: #fff; }
+  .a-btn-ghost { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 1px rgb(27 26 23 / 0.12); }
+  .a-card {
+    border-radius: 24px;
+    background: #fff;
+    box-shadow: 0 30px 60px -28px rgb(27 26 23 / 0.35), 0 0 0 1px rgb(27 26 23 / 0.04);
+  }
+  .a-underline {
+    background: linear-gradient(transparent 62%, var(--accent-soft-3) 62%, var(--accent-soft-3) 90%, transparent 90%);
+    padding-inline: 4px;
+  }
+  .a-wave {
+    flex: 1;
+    border-radius: 99px;
+    background: var(--accent);
+    height: var(--h);
+    animation: wave 1.1s ease-in-out infinite alternate;
+    animation-delay: calc(var(--i) * -0.07s);
+    opacity: 0.85;
+  }
+  @keyframes wave {
+    from { transform: scaleY(0.35); }
+    to { transform: scaleY(1); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .a-wave { animation: none; }
+  }
+</style>

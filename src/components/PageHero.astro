@@ -1,0 +1,19 @@
+---
+/** Centred opening for inner pages: badge, big title with gradient accent, lede. */
+interface Props {
+  badge: string;
+  title: string;
+  accent?: string;
+  lede?: string;
+}
+const { badge, title, accent, lede } = Astro.props;
+---
+
+<section class="px-5 pb-14 pt-12 text-center sm:px-8 sm:pb-20 sm:pt-20">
+  <p class="badge">{badge}</p>
+  <h1 class="display-xl mx-auto mt-6 max-w-[16ch]">
+    {title}{accent && <> <span class="grad-text">{accent}</span></>}
+  </h1>
+  {lede && <p class="mx-auto mt-6 max-w-[56ch] text-lg text-muted">{lede}</p>}
+  <slot />
+</section>

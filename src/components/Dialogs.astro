@@ -1,0 +1,95 @@
+---
+/**
+ * Site-wide dialogs, opened by any element with data-open-dialog="<name>":
+ *   consultation  (optional data-service="Service name" pre-selects a solution)
+ *   quote         (optional data-package="Package name" pre-selects a plan)
+ *   service       (data-service-id="srv-…" fills the dialog from a <template>)
+ *   search
+ */
+import { Search, X } from '@lucide/astro';
+import ConsultationForm from './forms/ConsultationForm.astro';
+import QuoteForm from './forms/QuoteForm.astro';
+import { FAQS } from '../lib/faqs';
+import { serviceSlug } from '../lib/site';
+import type { IndustryItem, PackageItem, ServiceItem, WebsiteContent } from '../lib/types';
+
+interface Props {
+  services: ServiceItem[];
+  industries: IndustryItem[];
+  packages: PackageItem[];
+  contact: WebsiteContent['contactInfo'];
+}
+const { services, industries, packages, contact } = Astro.props;
+
+const searchIndex = [
+  { title: 'Home', kind: 'Page', href: '/' },
+  { title: 'About Callingdesk Global', kind: 'Page', href: '/about' },
+  { title: 'Our Solutions', kind: 'Page', href: '/services' },
+  { title: 'Pricing Plans', kind: 'Page', href: '/pricing' },
+  { title: 'Refer & Earn', kind: 'Page', href: '/refer' },
+  { title: 'Contact Us', kind: 'Page', href: '/contact', text: `${contact.phone} ${contact.email} ${contact.address}` },
+  { title: 'Book a Consultation', kind: 'Page', href: '/book-consultation', text: 'demo schedule meeting walkthrough' },
+  { title: 'Industries We Serve', kind: 'Section', href: '/#industries-section', text: industries.map((i) => i.name).join(' ') },
+  { title: 'How We Work', kind: 'Section', href: '/#how-it-works-section', text: 'onboarding connect customise support grow' },
+  { title: 'Trusted Client Brands', kind: 'Section', href: '/#brands-section', text: 'partners clients' },
+  ...services.map((s) => ({ title: s.name, kind: 'Solution', href: `/services/${serviceSlug(s.id)}`, text: s.shortDescription })),
+  ...FAQS(contact.hours).map((f) => ({ title: f.question, kind: 'FAQ', href: `/#${f.id}`, text: f.answer })),
+  { title: 'Privacy Policy', kind: 'Legal', href: '/privacy' },
+  { title: 'Terms & Conditions', kind: 'Legal', href: '/terms' },
+  { title: 'Cookie Preferences', kind: 'Legal', href: '/cookies' },
+];
+---
+
+<!-- Book a consultation -->
+<dialog id="dialog-consultation" class="modal" style="--modal-width: 40rem" aria-labelledby="consultation-title">
+  <div class="relative p-5 sm:p-8">
+    <button type="button" class="icon-btn absolute right-4 top-4" data-close-dialog aria-label="Close">
+      <X class="size-5" />
+    </button>
+    <div class="mb-6 pr-12">
+      <p class="eyebrow">Book a Consultation</p>
+      <h2 id="consultation-title" class="mt-3 text-[2rem] sm:text-[2.4rem]">Schedule a <span class="grad-text">Demo</span></h2>
+      <p class="mt-3 text-muted">See how Callingdesk Global handles live customer calls, order capture, and campaign reporting.</p>
+    </div>
+    <ConsultationForm services={services} industries={industries} prefix="dlg-demo" />
+  </div>
+</dialog>
+
+<!-- Request a quote -->
+<dialog id="dialog-quote" class="modal" style="--modal-width: 36rem" aria-labelledby="quote-title">
+  <div class="relative p-5 sm:p-8">
+    <button type="button" class="icon-btn absolute right-4 top-4" data-close-dialog aria-label="Close">
+      <X class="size-5" />
+    </button>
+    <div class="mb-6 pr-12">
+      <p class="eyebrow">Package Enquiry &amp; Quote</p>
+      <h2 id="quote-title" class="mt-3 text-[2rem] sm:text-[2.4rem]">Request a <span class="grad-text">Quote</span></h2>
+      <p class="mt-3 text-muted">Complete your details below to receive a tailored proposal for your selected plan.</p>
+    </div>
+    <QuoteForm packages={packages} />
+  </div>
+</dialog>
+
+<!-- Site search -->
+<dialog id="dialog-search" class="modal !mt-[10vh] !mb-auto" style="--modal-width: 40rem" aria-label="Search the site">
+  <div class="p-3 sm:p-4">
+    <div class="flex items-center gap-3 rounded-2xl border border-line-strong bg-surface px-4 focus-within:border-accent">
+      <Search class="size-5 shrink-0 text-accent-text" />
+      <input
+        type="search"
+        id="site-search-input"
+        placeholder="Search solutions, pages and FAQs…"
+        autocomplete="off"
+        aria-label="Search"
+        aria-controls="site-search-results"
+        class="min-h-14 w-full bg-transparent text-base text-fg placeholder:text-muted/70 focus:outline-none"
+      />
+      <button type="button" class="shrink-0 rounded-md border border-line px-2 py-1 text-xs text-muted hover:text-fg" data-close-dialog>Esc</button>
+    </div>
+    <ul id="site-search-results" class="mt-2 max-h-[55vh] space-y-1 overflow-y-auto" role="list"></ul>
+    <p id="site-search-empty" hidden class="px-4 py-8 text-center text-sm text-muted">
+      No results. Try "order taking", "pricing" or "hours".
+    </p>
+  </div>
+  <script type="application/json" id="site-search-index" set:html={JSON.stringify(searchIndex).replace(/</g, '\\u003c')} />
+</dialog>

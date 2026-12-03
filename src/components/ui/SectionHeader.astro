@@ -1,0 +1,21 @@
+---
+/** Section heading: eyebrow kicker, title with the second half in the brand gradient, optional intro. */
+interface Props {
+  eyebrow?: string;
+  title: string;
+  accent?: string;
+  intro?: string;
+  as?: 'h1' | 'h2';
+  align?: 'center' | 'left';
+  class?: string;
+}
+const { eyebrow, title, accent, intro, as: Tag = 'h2', align = 'center', class: className = '' } = Astro.props;
+---
+
+<div class:list={['mb-12 sm:mb-16', align === 'center' ? 'mx-auto max-w-3xl text-center' : 'max-w-2xl', className]} data-reveal>
+  {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+  <Tag class="h-section mt-4">
+    {title}{accent && <> <span class="grad-text">{accent}</span></>}
+  </Tag>
+  {intro && <p class:list={['mt-5 text-lg text-muted', align === 'center' && 'mx-auto max-w-[56ch]']}>{intro}</p>}
+</div>

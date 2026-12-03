@@ -1,0 +1,32 @@
+---
+/** "Answering for" strip: client names scrolling in a glass band. */
+import { titleCase } from '../../lib/site';
+import type { BrandItem } from '../../lib/types';
+interface Props {
+  brands: BrandItem[];
+}
+const { brands } = Astro.props;
+const names = brands.map((b) => titleCase((b.logoText || b.name || '').replace(/\s+/g, ' ').trim())).filter(Boolean);
+---
+
+{
+  names.length > 0 && (
+    <section id="brands-section" aria-labelledby="brands-title" class="px-5 py-10 sm:px-8">
+      <div class="mx-auto max-w-7xl">
+        <h2 id="brands-title" class="text-center text-xs font-semibold uppercase tracking-[0.2em] text-faint"><span class="text-accent-text">Trusted by</span> · Client Brands</h2>
+        <div class="marquee relative mt-5 overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_10%,#000_90%,transparent)]">
+          <ul class="marquee-track items-center" aria-label="Client brands">
+            {[0, 1].map((copy) =>
+              names.map((name) => (
+                <li class="flex shrink-0 items-center gap-10 pr-10" aria-hidden={copy === 1 ? 'true' : undefined}>
+                  <span class="whitespace-nowrap font-display text-xl font-semibold tracking-[-0.02em] text-muted sm:text-2xl">{name}</span>
+                  <span class="size-1.5 rounded-full bg-accent" aria-hidden="true" />
+                </li>
+              )),
+            )}
+          </ul>
+        </div>
+      </div>
+    </section>
+  )
+}

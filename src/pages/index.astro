@@ -1,0 +1,39 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { PAGES } from '../lib/seo';
+import Hero from '../components/sections/Hero.astro';
+import Brands from '../components/sections/Brands.astro';
+import Challenges from '../components/sections/Challenges.astro';
+import Services from '../components/sections/Services.astro';
+import Industries from '../components/sections/Industries.astro';
+import WhyUs from '../components/sections/WhyUs.astro';
+import Reach from '../components/sections/Reach.astro';
+import HowItWorks from '../components/sections/HowItWorks.astro';
+import Pricing from '../components/sections/Pricing.astro';
+import Faq from '../components/sections/Faq.astro';
+import CallDemo from '../components/sections/CallDemo.astro';
+import MissedCalls from '../components/sections/MissedCalls.astro';
+import { getSiteData } from '../lib/site';
+
+const site = getSiteData();
+---
+
+<BaseLayout
+  title={PAGES.home.title}
+  description={PAGES.home.description}
+  preloadHero
+>
+  <!-- Original section order; dark and white sections alternate -->
+  <Hero hero={site.hero} />
+  <Brands brands={site.brands} />
+  <Challenges />
+  <Services services={site.services} />
+  <Industries industries={site.industries} />
+  <WhyUs whyChooseUs={site.content.whyChooseUs} />
+  <Reach />
+  <HowItWorks howItWorks={site.content.howItWorks} />
+  <CallDemo />
+  <MissedCalls />
+  <Pricing packages={site.packages} />
+  <Faq hours={site.contact.hours} />
+</BaseLayout>

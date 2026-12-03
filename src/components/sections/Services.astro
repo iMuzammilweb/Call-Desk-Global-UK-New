@@ -1,0 +1,48 @@
+---
+import { ArrowRight } from '@lucide/astro';
+import Icon from '../ui/Icon.astro';
+import SectionHeader from '../ui/SectionHeader.astro';
+import { serviceSlug } from '../../lib/site';
+import type { ServiceItem } from '../../lib/types';
+
+interface Props {
+  services: ServiceItem[];
+  showHeader?: boolean;
+}
+const { services, showHeader = true } = Astro.props;
+// Keep the heading outline unbroken: cards are h3 under the section h2, or h2 when the section heading is hidden.
+const CardHeading = showHeader ? 'h3' : 'h2';
+const label = (s: ServiceItem) => (s.buttonText && s.buttonText !== s.buttonText.toUpperCase() ? s.buttonText : 'Learn More');
+// Balance a 3-column grid: with a remainder of 1, widen the first and last cards.
+const wide = (i: number) => services.length % 3 === 1 && (i === 0 || i === services.length - 1);
+---
+
+<section id="services-section" class="scroll-mt-24 px-5 py-20 sm:px-8 sm:py-28">
+  <div class="mx-auto max-w-7xl">
+    {showHeader && <SectionHeader eyebrow="Our Solutions" title="One Partner." accent="Multiple Solutions." intro="Call answering, customer care, telephone order management, dedicated account oversight, menu design support, and reporting under one roof." />}
+    <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        services.map((s, i) => (
+          <li id={s.id} class:list={['service-item scroll-mt-28', wide(i) && 'lg:col-span-2']} data-reveal style={`--reveal-delay:${(i % 3) * 60}ms`}>
+            <article class="glass glass-hover group relative flex h-full flex-col rounded-3xl p-7 !shadow-none">
+              <span class="icon-ring size-14">
+                <Icon name={s.icon} class="size-6" />
+              </span>
+              <CardHeading class="mt-6 font-display text-xl font-semibold tracking-[-0.02em]">
+                <a href={`/services/${serviceSlug(s.id)}`} class="after:absolute after:inset-0 after:rounded-3xl">{s.name}</a>
+              </CardHeading>
+              <p class="mt-2 text-[15px] leading-relaxed text-muted">{s.shortDescription}</p>
+              <span class="mt-auto inline-flex items-center gap-2 pt-6 text-sm font-semibold text-accent-text" aria-hidden="true">
+                {label(s)} <ArrowRight class="size-4 transition-transform group-hover:translate-x-1" />
+              </span>
+            </article>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .service-item:target > article { border-color: var(--t-accent); box-shadow: 0 0 0 4px rgb(var(--t-accent-rgb) / 0.2) !important; }
+</style>

@@ -1,0 +1,102 @@
+---
+import { ArrowUpRight } from '@lucide/astro';
+import '../../styles/global.css';
+import { PALETTES } from '../../lib/palettes';
+
+const concepts = [
+  {
+    id: 'a',
+    name: 'Live Desk',
+    mood: 'Light · warm · product-like',
+    text: 'Cream background, a floating pill nav, and a hero that shows the service as live UI cards (an answered call, an order ticket, a morning report). Services in a bento grid.',
+    swatch: ['#f7f3ee', '#1b1a17', '#fa5c1a', '#ffe3d3'],
+  },
+  {
+    id: 'b',
+    name: 'Bold Editorial',
+    mood: 'Loud · typographic · confident',
+    text: 'Orange is the page. Huge “We pick up.” headline, a rotating book-a-call seal, a ticker strip, a sticky services index and the phone number as the closing headline.',
+    swatch: ['#fa5c1a', '#140802', '#fff3eb', '#c2410c'],
+  },
+  {
+    id: 'c',
+    name: 'Night Signal',
+    mood: 'Dark · cinematic · premium',
+    text: 'Centred headset hero with an animated audio waveform and floating glass status chips, a “life of a call” timeline and a world map with pulsing locations.',
+    swatch: ['#0a0a0c', '#fa5c1a', '#ffb02e', '#f5f5f4'],
+  },
+];
+---
+
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Design concepts · Callingdesk Global</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  </head>
+  <body class="min-h-dvh bg-[#f5f5f4] px-5 py-14 text-[#1c1917] sm:py-20">
+    <main class="mx-auto max-w-5xl">
+      <p class="text-sm font-semibold uppercase tracking-[0.18em] text-[#c2410c]">Callingdesk Global · Homepage directions</p>
+      <h1 class="mt-3 font-sans text-[clamp(2.2rem,5vw,3.6rem)] font-extrabold leading-[1.02] tracking-[-0.04em]">Three different looks. Pick one.</h1>
+      <p class="mt-4 max-w-[60ch] text-lg text-[#57534e]">
+        Same content and brand orange, three original directions. Open each one, scroll it on your phone too, then choose — or mix parts (for example, A’s hero with C’s colours).
+      </p>
+      <ul class="mt-12 grid gap-5 md:grid-cols-3">
+        {
+          concepts.map((c) => (
+            <li>
+              <a href={`/concepts/${c.id}`} class="group flex h-full flex-col rounded-3xl bg-white p-6 shadow-[0_1px_0_rgb(0_0_0/0.04),0_20px_40px_-24px_rgb(0_0_0/0.25)] transition hover:-translate-y-1">
+                <div class="flex h-28 overflow-hidden rounded-2xl">
+                  {c.swatch.map((col) => <span class="flex-1" style={`background:${col}`} />)}
+                </div>
+                <p class="mt-5 text-xs font-bold uppercase tracking-[0.16em] text-[#a8a29e]">Concept {c.id.toUpperCase()}</p>
+                <h2 class="mt-1 font-sans text-2xl font-extrabold tracking-[-0.03em]">{c.name}</h2>
+                <p class="mt-1 text-sm font-semibold text-[#c2410c]">{c.mood}</p>
+                <p class="mt-3 flex-1 text-[15px] leading-relaxed text-[#57534e]">{c.text}</p>
+                <span class="mt-5 inline-flex items-center gap-2 font-semibold">
+                  Open preview <ArrowUpRight class="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+
+      <h2 class="mt-16 font-sans text-[clamp(1.6rem,3vw,2.2rem)] font-extrabold tracking-[-0.03em]">Colour palettes for the niche</h2>
+      <p class="mt-2 max-w-[62ch] text-[#57534e]">
+        Every concept can be switched between these palettes with the colour dots at the bottom of the preview. Click a palette here to open all three concepts in it.
+      </p>
+      <ul class="mt-6 grid gap-4 sm:grid-cols-2">
+        {
+          PALETTES.map((p) => (
+            <li class="rounded-3xl bg-white p-5 shadow-[0_1px_0_rgb(0_0_0/0.04),0_16px_32px_-24px_rgb(0_0_0/0.25)]">
+              <div class="flex items-center gap-4">
+                <span class="flex overflow-hidden rounded-xl">
+                  {p.preview.map((c) => <span class="h-12 w-10" style={`background:${c}`} />)}
+                </span>
+                <div>
+                  <h3 class="font-sans text-lg font-extrabold tracking-[-0.02em]">{p.name}</h3>
+                  <p class="text-sm text-[#57534e]">{p.why}</p>
+                </div>
+              </div>
+              <p class="mt-4 flex flex-wrap gap-2 text-sm font-semibold">
+                {['a', 'b', 'c'].map((c) => (
+                  <a href={`/concepts/${c}?palette=${p.id}`} class="rounded-full bg-[#f5f5f4] px-3 py-1.5 hover:bg-[#1c1917] hover:text-white">
+                    Concept {c.toUpperCase()}
+                  </a>
+                ))}
+              </p>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="mt-10 text-sm text-[#78716c]">The current live design stays at <a href="/" class="font-semibold underline">the homepage</a> until you choose.</p>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,27 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { PAGES } from '../lib/seo';
+import PageHero from '../components/PageHero.astro';
+import Services from '../components/sections/Services.astro';
+import Industries from '../components/sections/Industries.astro';
+import Pricing from '../components/sections/Pricing.astro';
+import { getSiteData } from '../lib/site';
+
+const site = getSiteData();
+---
+
+<BaseLayout
+  title={PAGES.services.title}
+  description={PAGES.services.description}
+  breadcrumbs={[{ name: 'Our Solutions', path: '/services' }]}
+>
+  <PageHero
+    badge="Our Solutions"
+    title="One Partner."
+    accent="Multiple Solutions."
+    lede="Call answering, customer care, telephone order management, dedicated account oversight, menu design support, and reporting under one roof."
+  />
+  <Services services={site.services} showHeader={false} />
+  <Industries industries={site.industries} />
+  <Pricing packages={site.packages} tone="white" />
+</BaseLayout>

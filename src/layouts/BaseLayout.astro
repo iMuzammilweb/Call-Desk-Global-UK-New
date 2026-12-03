@@ -1,0 +1,123 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Dialogs from '../components/Dialogs.astro';
+import QuickContact from '../components/QuickContact.astro';
+import { getSiteData } from '../lib/site';
+import { BRAND, SITE_URL, abs, breadcrumbNode, siteGraph } from '../lib/seo';
+import { srcsetFor } from '../lib/images';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Show the closing call-to-action card above the footer. */
+  ctaBand?: boolean;
+  noindex?: boolean;
+  /** Breadcrumb trail after "Home", e.g. [{ name: 'Pricing', path: '/pricing' }] */
+  breadcrumbs?: { name: string; path: string }[];
+  /** Extra schema.org nodes for this page (Service, FAQPage, …) */
+  schema?: object[];
+  /** Preload the hero artwork (home page LCP image). */
+  preloadHero?: boolean;
+  ogType?: 'website' | 'article';
+}
+
+const { title, description, ctaBand = true, noindex = false, breadcrumbs = [], schema = [], preloadHero = false, ogType = 'website' } = Astro.props;
+const site = getSiteData();
+const { contact } = site;
+
+// Canonical always on the production domain, without a trailing slash.
+const path = Astro.url.pathname.length > 1 ? Astro.url.pathname.replace(/\/+$/, '') : '/';
+const canonical = path === '/' ? `${SITE_URL}/` : `${SITE_URL}${path}`;
+const ogImage = abs('/og-image.jpg');
+const robots = noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
+const graph = siteGraph(site, [...(breadcrumbs.length ? [breadcrumbNode(breadcrumbs)] : []), ...schema]);
+const googleVerification = import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION;
+const bingVerification = import.meta.env.PUBLIC_BING_SITE_VERIFICATION;
+---
+
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content={robots} />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="en-GB" href={canonical} />
+    <link rel="alternate" hreflang="x-default" href={canonical} />
+    <meta name="author" content={BRAND} />
+    <meta name="geo.region" content="GB-BEN" />
+    <meta name="geo.placename" content="Wembley, London" />
+    {googleVerification && <meta name="google-site-verification" content={googleVerification} />}
+    {bingVerification && <meta name="msvalidate.01" content={bingVerification} />}
+
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={BRAND} />
+    <meta property="og:locale" content="en_GB" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Callingdesk Global — call answering and customer support headset" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content="Callingdesk Global — call answering and customer support headset" />
+
+    {preloadHero && <link rel="preload" as="image" type="image/avif" imagesrcset={srcsetFor('hero_global', 'avif')} imagesizes="(max-width: 1023px) 94vw, 46vw" fetchpriority="high" />}
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=2" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?v=2" />
+    <link rel="shortcut icon" href="/favicon.ico?v=2" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=2" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="theme-color" content="#051c1c" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      try { localStorage.removeItem('cg_theme'); } catch (e) {}
+    </script>
+    <script type="application/ld+json" set:html={JSON.stringify(graph)} />
+    <slot name="head" />
+  </head>
+  <body class="flex min-h-dvh flex-col bg-bg text-fg">
+    <a
+      href="#main"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-accent focus:px-5 focus:py-3 focus:font-semibold focus:text-on-accent"
+    >
+      Skip to content
+    </a>
+
+    <!-- Ambient mesh + grain behind every page -->
+    <div aria-hidden="true" class="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+      <div class="absolute -left-40 -top-40 size-[640px] rounded-full blur-[160px]" style="background: var(--t-mesh-1)"></div>
+      <div class="absolute -right-40 top-1/3 size-[560px] rounded-full blur-[160px]" style="background: var(--t-mesh-2)"></div>
+      <div class="grain absolute inset-0"></div>
+    </div>
+
+    <Header navbar={site.navbar} />
+
+    <main id="main" class="flex-1">
+      <slot />
+    </main>
+
+    <Footer contact={contact} services={site.services} cta={ctaBand} />
+    <QuickContact contact={contact} />
+    <Dialogs services={site.services} industries={site.industries} packages={site.packages} contact={contact} />
+
+    <script>
+      import '../scripts/site';
+    </script>
+  </body>
+</html>

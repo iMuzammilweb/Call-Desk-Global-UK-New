@@ -1,0 +1,35 @@
+---
+/**
+ * Wraps an enquiry form with the shared success / error states.
+ * Behaviour lives in the global enquiry-form script (see BaseLayout).
+ */
+import { CircleCheck } from '@lucide/astro';
+
+interface Props {
+  type: 'package' | 'demo' | 'referral' | 'contact';
+  successTitle: string;
+  successText: string;
+  class?: string;
+}
+const { type, successTitle, successText, class: className } = Astro.props;
+---
+
+<div data-form-root class={className}>
+  <form data-enquiry={type} action={`/api/enquiries/${type}`} method="post" class="space-y-4">
+    <p data-form-error role="alert" hidden class="form-error rounded-2xl p-3.5 text-sm"></p>
+    <!-- Honeypot field: hidden from people, filled in by spam bots. -->
+    <div class="absolute -left-[9999px] h-px w-px overflow-hidden" aria-hidden="true">
+      <label>Website <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+    </div>
+    <slot />
+  </form>
+
+  <div data-form-success hidden class="space-y-4 py-6 text-center" tabindex="-1">
+    <div class="icon-ring mx-auto size-16">
+      <CircleCheck class="size-9" />
+    </div>
+    <h2 class="text-[1.75rem]">{successTitle}</h2>
+    <p class="mx-auto max-w-md text-muted" set:html={successText} data-success-text></p>
+    <slot name="success-actions" />
+  </div>
+</div>

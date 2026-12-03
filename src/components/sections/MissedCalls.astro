@@ -1,0 +1,138 @@
+---
+/**
+ * Missed-call cost estimator. Pure arithmetic on the visitor's own figures:
+ * missed calls/week × (52 / 12) × share that would have ordered × average order value.
+ */
+import { Calculator, PhoneMissed, TrendingDown } from '@lucide/astro';
+
+interface Props {
+  tone?: 'white' | 'dark';
+}
+const { tone = 'white' } = Astro.props;
+
+const inputs = [
+  { id: 'mc-calls', key: 'calls', label: 'Missed calls per week', min: 1, max: 150, step: 1, value: 15, prefix: '', suffix: '' },
+  { id: 'mc-value', key: 'value', label: 'Average order or job value', min: 5, max: 500, step: 5, value: 25, prefix: '£', suffix: '' },
+  { id: 'mc-rate', key: 'rate', label: 'Callers who would have bought', min: 5, max: 100, step: 5, value: 60, prefix: '', suffix: '%' },
+];
+// Server-rendered starting figures, so the result reads correctly before JS runs.
+const monthly = Math.round(15 * (52 / 12) * 0.6 * 25);
+const gbp = (n: number) => '£' + n.toLocaleString('en-GB');
+---
+
+<section id="missed-calls-section" class:list={['px-5 py-20 sm:px-8 sm:py-28', tone === 'white' && 'on-white']}>
+  <div class="mx-auto grid max-w-7xl items-center gap-10 lg:grid-cols-[0.95fr_1.05fr] lg:gap-16">
+    <div data-reveal>
+      <p class="eyebrow">Missed Call Calculator</p>
+      <h2 class="h-section mt-4">What Are Missed Calls <span class="grad-text">Costing You?</span></h2>
+      <p class="mt-5 max-w-[50ch] text-lg text-muted">
+        Every unanswered call during a rush is a customer who may order elsewhere. Move the sliders to estimate what that adds up to for your business.
+      </p>
+      <ul class="mt-8 grid gap-4 text-[15px] text-muted">
+        <li class="flex items-start gap-3"><PhoneMissed class="mt-0.5 size-5 shrink-0 text-accent-text" /> Busy periods, staff breaks and closing time are when calls go unanswered most.</li>
+        <li class="flex items-start gap-3"><TrendingDown class="mt-0.5 size-5 shrink-0 text-accent-text" /> People ordering food rarely leave a voicemail. Many simply try another number.</li>
+      </ul>
+    </div>
+
+    <form class="mc-card glass rounded-[28px] p-6 sm:p-8" data-missed-calc data-reveal onsubmit="return false" aria-label="Missed call cost calculator">
+      <div class="grid gap-7">
+        {
+          inputs.map((f) => (
+            <div>
+              <div class="flex items-baseline justify-between gap-4">
+                <label for={f.id} class="text-sm font-semibold">{f.label}</label>
+                <output for={f.id} class="font-display text-xl font-bold tabular-nums" data-mc-out={f.key}>
+                  {f.prefix}{f.value}{f.suffix}
+                </output>
+              </div>
+              <input
+                id={f.id}
+                type="range"
+                class="mc-range mt-3"
+                min={f.min}
+                max={f.max}
+                step={f.step}
+                value={f.value}
+                data-mc={f.key}
+                data-prefix={f.prefix}
+                data-suffix={f.suffix}
+              />
+            </div>
+          ))
+        }
+      </div>
+
+      <div class="mc-result mt-8 rounded-2xl p-6" aria-live="polite">
+        <p class="flex items-center gap-2 text-sm font-semibold"><Calculator class="size-4" /> Estimated revenue missed</p>
+        <p class="mt-2 font-display text-[clamp(2.4rem,5vw,3.4rem)] font-bold leading-none tracking-[-0.04em] tabular-nums">
+          <span data-mc-month>{gbp(monthly)}</span><span class="text-lg font-semibold opacity-80"> / month</span>
+        </p>
+        <p class="mt-3 text-sm opacity-90">
+          That is about <strong data-mc-year>{gbp(monthly * 12)}</strong> a year, from roughly <strong data-mc-orders>{Math.round(15 * (52 / 12) * 0.6)}</strong> lost orders each month.
+        </p>
+      </div>
+      <div class="mt-6 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+        <p class="text-xs text-faint">Estimate only, based on the figures you enter.</p>
+        <button type="button" class="btn btn-glow btn-sm" data-open-dialog="consultation">Book a Consultation</button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<style>
+  .mc-card { box-shadow: var(--t-shadow); }
+  .mc-range {
+    --fill: 50%;
+    width: 100%;
+    height: 6px;
+    border-radius: 999px;
+    appearance: none;
+    background: linear-gradient(90deg, var(--t-accent) var(--fill), var(--t-line-strong) var(--fill));
+    cursor: pointer;
+  }
+  .mc-range::-webkit-slider-thumb {
+    appearance: none;
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    background: #fff;
+    border: 6px solid var(--t-accent);
+    box-shadow: 0 4px 12px -2px rgb(4 23 22 / 0.35);
+  }
+  .mc-range::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border-radius: 999px;
+    background: #fff;
+    border: 6px solid var(--t-accent);
+  }
+  .mc-range:focus-visible { outline: 2px solid var(--t-accent-bright); outline-offset: 6px; }
+  .mc-result { background: linear-gradient(150deg, #0d3a39, #041716); color: #fff; }
+  .mc-result :global(svg) { color: #5eead4; }
+</style>
+
+<script>
+  const gbp = (n: number) => '£' + Math.round(n).toLocaleString('en-GB');
+  document.querySelectorAll<HTMLFormElement>('[data-missed-calc]').forEach((form) => {
+    const ranges = Array.from(form.querySelectorAll<HTMLInputElement>('[data-mc]'));
+    const val = (k: string) => Number(ranges.find((r) => r.dataset.mc === k)?.value || 0);
+    const set = (sel: string, text: string) => {
+      const el = form.querySelector(sel);
+      if (el) el.textContent = text;
+    };
+    const update = () => {
+      ranges.forEach((r) => {
+        const pct = ((Number(r.value) - Number(r.min)) / (Number(r.max) - Number(r.min))) * 100;
+        r.style.setProperty('--fill', `${pct}%`);
+        set(`[data-mc-out="${r.dataset.mc}"]`, `${r.dataset.prefix || ''}${r.value}${r.dataset.suffix || ''}`);
+      });
+      const orders = val('calls') * (52 / 12) * (val('rate') / 100);
+      const month = orders * val('value');
+      set('[data-mc-month]', gbp(month));
+      set('[data-mc-year]', gbp(month * 12));
+      set('[data-mc-orders]', String(Math.round(orders)));
+    };
+    form.addEventListener('input', update);
+    update();
+  });
+</script>

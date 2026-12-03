@@ -1,0 +1,51 @@
+---
+/**
+ * <picture> built from the pre-optimised AVIF/WebP variants in src/assets/images.
+ * `name` is the file prefix, e.g. "hero_global" -> hero_global_480.avif, …, hero_global_fallback.jpg
+ */
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  name: string;
+  alt: string;
+  sizes: string;
+  width: number;
+  height: number;
+  class?: string;
+  priority?: boolean;
+}
+
+const { name, alt, sizes, width, height, class: className, priority = false } = Astro.props;
+
+const files = import.meta.glob<{ default: ImageMetadata }>('../../assets/images/*.{avif,webp,jpg}', { eager: true });
+
+const variants = (ext: 'avif' | 'webp') =>
+  Object.entries(files)
+    .map(([path, mod]) => {
+      const m = path.match(new RegExp(`/${name}_(\\d+)\\.${ext}$`));
+      return m ? { w: Number(m[1]), src: mod.default.src } : null;
+    })
+    .filter((v): v is { w: number; src: string } => v !== null)
+    .sort((a, b) => a.w - b.w)
+    .map((v) => `${v.src} ${v.w}w`)
+    .join(', ');
+
+const fallback = files[`../../assets/images/${name}_fallback.jpg`]?.default.src;
+const avif = variants('avif');
+const webp = variants('webp');
+---
+
+<picture>
+  {avif && <source type="image/avif" srcset={avif} sizes={sizes} />}
+  {webp && <source type="image/webp" srcset={webp} sizes={sizes} />}
+  <img
+    src={fallback}
+    alt={alt}
+    width={width}
+    height={height}
+    loading={priority ? 'eager' : 'lazy'}
+    decoding={priority ? 'sync' : 'async'}
+    fetchpriority={priority ? 'high' : 'auto'}
+    class={className}
+  />
+</picture>

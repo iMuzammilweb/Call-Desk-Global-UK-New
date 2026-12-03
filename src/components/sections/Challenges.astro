@@ -1,0 +1,34 @@
+---
+/** Business challenges — original site content, white section. */
+import { ChartColumn, MessageSquareWarning, PhoneMissed, TrendingDown } from '@lucide/astro';
+import SectionHeader from '../ui/SectionHeader.astro';
+
+const items = [
+  { icon: PhoneMissed, title: 'Missed Customer Calls', text: 'Unanswered peak-hour enquiries send ready buyers straight to competitors.' },
+  { icon: TrendingDown, title: 'Lost Sales Opportunities', text: 'Rushed phone handling leaves menu upgrades, bookings, and upsells behind.' },
+  { icon: MessageSquareWarning, title: 'Overwhelming Customer Complaints', text: 'Slow complaint follow-up strains in-house staff and weakens repeat loyalty.' },
+  { icon: ChartColumn, title: 'Limited Business Insights', text: 'Without structured call tracking, growth decisions rely on guesswork.' },
+];
+---
+
+<section id="challenges-section" class="on-white px-5 py-20 sm:px-8 sm:py-28">
+  <div class="mx-auto max-w-7xl">
+    <SectionHeader
+      eyebrow="Business Challenges"
+      title="You Run Your Business."
+      accent="We Handle the Rest."
+      intro="Eliminate everyday telephone bottlenecks before they impact revenue or customer trust."
+    />
+    <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {
+        items.map(({ icon: ItemIcon, title, text }, i) => (
+          <li class="glass glass-hover rounded-3xl p-7 !shadow-none" data-reveal style={`--reveal-delay:${i * 60}ms`}>
+            <span class="icon-tile size-12"><ItemIcon class="size-5" /></span>
+            <h3 class="mt-6 text-xl font-semibold tracking-[-0.02em]">{title}</h3>
+            <p class="mt-2 text-[15px] leading-relaxed text-muted">{text}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

@@ -1,0 +1,33 @@
+---
+import FormShell from './FormShell.astro';
+import SubmitButton from './SubmitButton.astro';
+import Field from '../ui/Field.astro';
+import { titleCase } from '../../lib/site';
+import type { PackageItem } from '../../lib/types';
+
+interface Props {
+  packages: PackageItem[];
+}
+const { packages } = Astro.props;
+---
+
+<FormShell
+  type="package"
+  successTitle="Quote Request Received"
+  successText="Thank you for your enquiry. A dedicated Callingdesk Global account manager will review your business requirements and contact you shortly."
+>
+  <div class="grid gap-4 sm:grid-cols-2">
+    <Field id="pkg-name" name="fullName" label="Full Name" required autocomplete="name" placeholder="Your full name" maxlength={120} />
+    <Field id="pkg-company" name="companyName" label="Company Name" autocomplete="organization" placeholder="Your company name" maxlength={160} />
+    <Field id="pkg-email" name="email" type="email" inputmode="email" label="Email Address" required autocomplete="email" placeholder="you@company.com" />
+    <Field id="pkg-phone" name="phone" type="tel" inputmode="tel" label="Phone Number" autocomplete="tel" placeholder="Contact phone number" />
+  </div>
+  <div>
+    <label for="pkg-select" class="field-label">Selected Plan <span class="text-accent-text">*</span></label>
+    <select id="pkg-select" name="selectedPackage" required class="field" data-package-select>
+      {packages.map((p) => <option value={p.name}>{titleCase(p.name)}{p.isFeatured ? ' (Most Popular)' : ''}</option>)}
+    </select>
+  </div>
+  <Field id="pkg-message" name="message" as="textarea" rows={3} label="Message / Requirements" placeholder="Tell us about your call volume, operating hours, or support goals..." maxlength={3000} />
+  <SubmitButton label="Submit Quote Request" loading="Recording Enquiry…" />
+</FormShell>

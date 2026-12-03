@@ -1,0 +1,12 @@
+---
+/** Text wordmark "callingdesk global" — "global" in the brand gradient. */
+interface Props {
+  size?: 'nav' | 'lg';
+  class?: string;
+}
+const { size = 'nav', class: className = '' } = Astro.props;
+---
+
+<span class:list={['font-display font-bold tracking-[-0.035em] whitespace-nowrap select-none', size === 'lg' ? 'text-3xl' : 'text-[21px]', className]}>
+  callingdesk <span class="grad-text">global</span>
+</span>

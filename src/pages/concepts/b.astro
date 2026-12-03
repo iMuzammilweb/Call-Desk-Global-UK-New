@@ -1,0 +1,174 @@
+---
+/**
+ * Concept B — "Bold Editorial"
+ * Orange is the page, not an accent. Oversized grotesk type, a rotating
+ * "book a call" seal, a ticker strip, a sticky-index services layout and a
+ * giant phone number as the closing headline.
+ */
+import { ArrowDownRight, ArrowRight, Phone } from '@lucide/astro';
+import ConceptLayout from '../../layouts/ConceptLayout.astro';
+import Picture from '../../components/ui/Picture.astro';
+import { getSiteData, telHref } from '../../lib/site';
+
+const { services, industries, contact } = getSiteData();
+const tickerItems = [...services.map((s) => s.name), ...industries.map((i) => i.name)];
+const facts = [
+  { k: 'Your voice', v: 'Scripts, greetings and tone agreed with you first.' },
+  { k: 'Orders in', v: 'Keyed straight into your EPOS or delivery platform.' },
+  { k: 'Numbers out', v: 'Daily Excel logs, monthly progress reports.' },
+];
+---
+
+<ConceptLayout title="Bold Editorial" current="b" fonts="family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Inter:wght@400;500;600" bodyClass="concept-b">
+  <!-- Hero: the palette's "loud" colour fills the screen -->
+  <section class="relative overflow-hidden bg-[var(--loud)] text-[var(--on-loud)]">
+    <header class="mx-auto flex max-w-[1500px] items-center justify-between px-5 py-6 sm:px-10">
+      <a href="/" class="b-display text-2xl font-extrabold tracking-[-0.04em]">callingdesk/global</a>
+      <nav aria-label="Main" class="hidden gap-8 text-[15px] font-semibold md:flex">
+        <a href="#services" class="b-link">Services</a>
+        <a href="/pricing" class="b-link">Pricing</a>
+        <a href="/about" class="b-link">About</a>
+        <a href="/contact" class="b-link">Contact</a>
+      </nav>
+      <button type="button" class="rounded-full bg-[var(--on-loud)] px-5 py-3 text-sm font-semibold text-[var(--loud)] transition hover:opacity-85" data-open-dialog="consultation">Book a call</button>
+    </header>
+
+    <div class="mx-auto max-w-[1500px] px-5 pb-10 pt-10 sm:px-10 sm:pt-16">
+      <p class="max-w-[30ch] text-lg font-medium sm:text-xl">Call answering, telephone orders and customer care for businesses that can’t afford to miss a ring.</p>
+      <h1 class="b-display mt-6 text-[clamp(5rem,19vw,17rem)] font-extrabold leading-[0.82] tracking-[-0.06em]">
+        We pick<br />up<span class="text-[var(--loud-dot)]">.</span>
+      </h1>
+
+      <div class="relative mt-12 grid gap-8 border-t-2 border-[var(--on-loud)] pt-8 md:grid-cols-3 lg:pr-56">
+        {
+          facts.map((f) => (
+            <div>
+              <p class="b-display text-2xl font-extrabold tracking-[-0.03em]">{f.k}</p>
+              <p class="mt-1 max-w-[30ch] font-medium">{f.v}</p>
+            </div>
+          ))
+        }
+        <!-- Rotating seal -->
+        <button type="button" data-open-dialog="consultation" class="b-seal absolute -top-28 right-0 hidden size-44 lg:grid" aria-label="Book a call">
+          <svg viewBox="0 0 200 200" class="b-spin absolute inset-0" aria-hidden="true">
+            <defs><path id="seal-circle" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0" /></defs>
+            <text font-size="17" font-weight="700" letter-spacing="5" style="fill: var(--on-loud)">
+              <textPath href="#seal-circle">BOOK A CALL • BOOK A CALL • BOOK A CALL •</textPath>
+            </text>
+          </svg>
+          <span class="m-auto grid size-20 place-items-center rounded-full bg-[var(--on-loud)] text-[var(--loud)]"><Phone class="size-7" /></span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Ticker -->
+  <div class="overflow-hidden bg-[var(--dark-2)] py-5 text-[var(--cream)]" aria-hidden="true">
+    <div class="marquee-track">
+      {[0, 1].map(() =>
+        tickerItems.map((t) => (
+          <span class="b-display flex items-center gap-6 whitespace-nowrap pr-6 text-[clamp(1.4rem,2.6vw,2.2rem)] font-semibold tracking-[-0.03em]">
+            {t} <span class="text-[var(--accent-bright)]">✦</span>
+          </span>
+        )),
+      )}
+    </div>
+  </div>
+
+  <!-- Statement + photo -->
+  <section class="bg-[var(--cream)] px-5 py-24 sm:px-10 sm:py-32">
+    <div class="mx-auto grid max-w-[1500px] items-center gap-12 lg:grid-cols-[1.4fr_1fr]">
+      <p class="b-display text-[clamp(2rem,4.4vw,4rem)] font-semibold leading-[1.04] tracking-[-0.04em]">
+        A missed call isn’t just a missed call. It’s a customer who rings <span class="b-strike">you</span>&nbsp;<span class="text-[var(--accent-ink)]">your competitor</span> instead. We make sure that never happens.
+      </p>
+      <div class="relative mx-auto w-full max-w-md">
+        <div class="aspect-square overflow-hidden rounded-full border-2 border-[var(--ink)]">
+          <Picture name="ind_restaurants" alt="Chefs plating dishes at a busy restaurant counter" sizes="(max-width: 1023px) 80vw, 30vw" width={800} height={600} class="size-full object-cover" />
+        </div>
+        <span class="b-display absolute -bottom-3 -left-3 rotate-[-8deg] rounded-full bg-[var(--accent)] text-[var(--on-accent)] px-5 py-2 text-lg font-extrabold">Built for busy kitchens</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Services: sticky index -->
+  <section id="services" class="bg-[var(--cream)] px-5 pb-24 sm:px-10 sm:pb-32">
+    <div class="mx-auto grid max-w-[1500px] gap-12 border-t-2 border-[var(--ink)] pt-12 lg:grid-cols-[0.9fr_1.1fr]">
+      <div class="lg:sticky lg:top-10 lg:self-start">
+        <p class="text-sm font-semibold uppercase tracking-[0.2em]">Services ({String(services.length).padStart(2, '0')})</p>
+        <h2 class="b-display mt-4 text-[clamp(2.6rem,5.6vw,5rem)] font-extrabold leading-[0.9] tracking-[-0.05em]">
+          {services.length} ways we take the phone off your hands.
+        </h2>
+        <button type="button" class="mt-8 inline-flex items-center gap-3 border-b-2 border-[var(--ink)] pb-1 text-lg font-semibold hover:text-[var(--accent-ink)]" data-open-dialog="consultation">
+          Not sure which? Ask us <ArrowRight class="size-5" />
+        </button>
+      </div>
+      <ol>
+        {
+          services.map((s, i) => (
+            <li class="group border-b-2 border-[var(--ink)]/15 first:pt-0">
+              <button type="button" data-open-dialog="service" data-service-id={s.id} class="grid w-full grid-cols-[3rem_1fr_auto] items-start gap-4 py-7 text-left">
+                <span class="b-display pt-2 text-lg font-semibold text-[var(--accent-ink)]">{String(i + 1).padStart(2, '0')}</span>
+                <span>
+                  <span class="b-display block text-[clamp(1.8rem,3vw,2.6rem)] font-extrabold leading-none tracking-[-0.04em] transition-colors group-hover:text-[var(--accent-ink)]">{s.name}</span>
+                  <span class="mt-3 block max-w-[52ch] text-[16px] text-[var(--b-muted)]">{s.shortDescription}</span>
+                </span>
+                <ArrowDownRight class="mt-2 size-8 transition-transform duration-300 group-hover:-rotate-45" />
+              </button>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <!-- Closing: the phone number is the headline -->
+  <section class="bg-[var(--dark-2)] px-5 py-24 text-[var(--cream)] sm:px-10 sm:py-32">
+    <div class="mx-auto max-w-[1500px]">
+      <p class="text-sm font-semibold uppercase tracking-[0.2em] text-[var(--accent-bright)]">Go on, try us</p>
+      <a href={telHref(contact.phone)} class="b-display mt-4 block text-[clamp(2.6rem,9vw,8.5rem)] font-extrabold leading-[0.9] tracking-[-0.05em] transition-colors hover:text-[var(--accent-bright)]">
+        {contact.phone}
+      </a>
+      <div class="mt-10 flex flex-col justify-between gap-6 border-t border-white/15 pt-8 sm:flex-row sm:items-center">
+        <p class="max-w-[46ch] text-[var(--on-dark-2)]">{contact.hours}</p>
+        <button type="button" class="rounded-full bg-[var(--accent)] px-7 py-4 font-semibold text-[var(--on-accent)] transition hover:bg-white hover:text-[var(--ink)]" data-open-dialog="consultation">
+          Or book a consultation →
+        </button>
+      </div>
+      <p class="mt-16 text-sm text-[var(--on-dark-muted)]">{contact.email} · {contact.address}</p>
+    </div>
+  </section>
+</ConceptLayout>
+
+<style is:global>
+  body.concept-b {
+    background: var(--cream);
+    color: var(--ink);
+    font-family: Inter, system-ui, sans-serif;
+  }
+  .concept-b .b-display,
+  .concept-b h1,
+  .concept-b h2,
+  .concept-b h3 { font-family: 'Bricolage Grotesque', system-ui, sans-serif; }
+</style>
+
+<style>
+  .b-link {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 0% 2px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    padding-bottom: 2px;
+    transition: background-size 0.3s ease;
+  }
+  .b-link:hover { background-size: 100% 2px; }
+  .b-spin { animation: spin 18s linear infinite; }
+  .b-seal:hover .b-spin { animation-duration: 5s; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .b-strike {
+    text-decoration: line-through;
+    text-decoration-thickness: 0.08em;
+    text-decoration-color: var(--accent);
+    opacity: 0.55;
+  }
+  @media (prefers-reduced-motion: reduce) { .b-spin { animation: none; } }
+</style>

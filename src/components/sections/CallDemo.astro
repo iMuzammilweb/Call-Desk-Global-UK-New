@@ -1,0 +1,181 @@
+---
+/**
+ * Example call — a scripted takeaway order plays out as a live transcript when
+ * the card scrolls into view. Clearly labelled as illustrative; the business
+ * and caller are fictional.
+ */
+import { BadgeCheck, Headset, PhoneCall, RotateCcw, ShoppingBag, Sparkles } from '@lucide/astro';
+
+const lines: { who: 'agent' | 'caller'; text: string }[] = [
+  { who: 'agent', text: 'Good evening, thank you for calling Olive & Ember. How can I help you today?' },
+  { who: 'caller', text: 'Hi, can I order for delivery please?' },
+  { who: 'agent', text: 'Of course. What would you like this evening?' },
+  { who: 'caller', text: 'Two large margheritas and a garlic bread.' },
+  { who: 'agent', text: 'Lovely choice. Would you like to add tonight’s tiramisu for £4.50?' },
+  { who: 'caller', text: 'Go on then!' },
+  { who: 'agent', text: 'Perfect. Could I take your postcode and a contact number?' },
+];
+
+const points = [
+  { icon: Headset, title: 'Answered in your business name', text: 'Callers hear your greeting and your way of doing things.' },
+  { icon: ShoppingBag, title: 'Orders and messages captured', text: 'Items, delivery details and special requests taken down accurately.' },
+  { icon: Sparkles, title: 'Natural upselling', text: 'Add-ons and offers suggested where they fit the order.' },
+  { icon: BadgeCheck, title: 'Passed straight to your team', text: 'Details shared in the format you agree during onboarding.' },
+];
+---
+
+<section id="call-demo-section" class="relative isolate overflow-hidden px-5 py-20 sm:px-8 sm:py-28">
+  <div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(50%_55%_at_85%_40%,rgb(var(--t-accent-rgb)/0.14),transparent_70%)]"></div>
+  <div class="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-[1fr_1.05fr] lg:gap-16">
+    <div data-reveal>
+      <p class="eyebrow">Example Call</p>
+      <h2 class="h-section mt-4">Hear How Your Calls <span class="grad-text">Are Handled.</span></h2>
+      <p class="mt-5 max-w-[52ch] text-lg text-muted">
+        A typical evening order, start to finish. Every call follows the script and workflow agreed for your business.
+      </p>
+      <ul class="mt-9 grid gap-5 sm:grid-cols-2">
+        {
+          points.map(({ icon: PointIcon, title, text }) => (
+            <li class="flex gap-4">
+              <span class="icon-ring size-11 shrink-0"><PointIcon class="size-5" /></span>
+              <span>
+                <span class="block font-display font-semibold">{title}</span>
+                <span class="mt-1 block text-[15px] leading-relaxed text-muted">{text}</span>
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+      <button type="button" class="btn btn-glow mt-10" data-open-dialog="consultation" data-service="Order Taking">
+        Book a Consultation
+      </button>
+    </div>
+
+    <figure class="call-card glass relative rounded-[28px] p-5 sm:p-7" data-call-demo data-reveal>
+      <figcaption class="sr-only">Illustrative example of a telephone order handled by a Callingdesk agent</figcaption>
+      <div class="flex items-center justify-between gap-4 border-b border-line pb-5">
+        <div class="flex items-center gap-3">
+          <span class="call-live relative grid size-11 place-items-center rounded-full bg-accent text-on-accent">
+            <PhoneCall class="size-5" />
+          </span>
+          <div>
+            <p class="font-display font-semibold leading-tight">Olive &amp; Ember</p>
+            <p class="text-sm text-muted">Incoming order line</p>
+          </div>
+        </div>
+        <div class="text-right">
+          <p class="flex items-center justify-end gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-accent-text">
+            <span class="call-dot size-2 rounded-full bg-accent"></span> On call
+          </p>
+          <p class="mt-1 font-display text-lg tabular-nums" data-call-timer>00:00</p>
+        </div>
+      </div>
+
+      <ol class="call-feed mt-5 grid gap-3" aria-live="off">
+        {
+          lines.map((l) => (
+            <li class:list={['call-line', l.who === 'agent' ? 'is-agent' : 'is-caller']} data-call-line>
+              <span class="call-who">{l.who === 'agent' ? 'Agent' : 'Caller'}</span>
+              <p class="call-bubble">{l.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+
+      <div class="call-summary mt-5 rounded-2xl border border-line bg-[rgb(var(--t-accent-rgb)/0.08)] p-4" data-call-summary>
+        <p class="flex items-center gap-2 text-sm font-semibold text-accent-text"><BadgeCheck class="size-4" /> Order captured and confirmed</p>
+        <ul class="mt-3 flex flex-wrap gap-2 text-sm">
+          <li class="call-chip">2 × Large Margherita</li>
+          <li class="call-chip">1 × Garlic Bread</li>
+          <li class="call-chip call-chip-up">+ Tiramisu (upsell)</li>
+          <li class="call-chip">Delivery</li>
+        </ul>
+      </div>
+
+      <div class="mt-5 flex items-center justify-between gap-3 text-xs text-faint">
+        <span>Illustrative example. Business and caller are fictional.</span>
+        <button type="button" class="call-replay inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-semibold text-muted hover:text-fg" data-call-replay>
+          <RotateCcw class="size-3.5" /> Replay
+        </button>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<style>
+  .call-card { max-width: 620px; justify-self: center; width: 100%; border-color: rgb(var(--t-accent-rgb) / 0.3); box-shadow: 0 40px 80px -40px rgb(var(--t-accent-rgb) / 0.45); }
+  .call-line { display: grid; gap: 4px; max-width: 86%; transition: opacity 0.45s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+  .call-line.is-caller { justify-self: end; justify-items: end; }
+  .call-who { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--t-faint); }
+  .call-bubble { margin: 0; padding: 10px 14px; border-radius: 16px; font-size: 0.94rem; line-height: 1.5; }
+  .is-agent .call-bubble { background: rgb(var(--t-accent-rgb) / 0.16); border: 1px solid rgb(var(--t-accent-rgb) / 0.28); border-top-left-radius: 4px; }
+  .is-caller .call-bubble { background: var(--t-surface); border: 1px solid var(--t-line); border-top-right-radius: 4px; }
+  .call-chip { padding: 4px 10px; border-radius: 999px; background: var(--t-surface); border: 1px solid var(--t-line); }
+  .call-chip-up { color: var(--t-accent-text); border-color: rgb(var(--t-accent-rgb) / 0.4); }
+  .call-summary { transition: opacity 0.5s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+  .call-dot { animation: call-pulse 1.6s ease-in-out infinite; }
+  .call-live::after { content: ''; position: absolute; inset: -4px; border-radius: 999px; border: 2px solid rgb(var(--t-accent-rgb) / 0.5); animation: call-ring 2s ease-out infinite; }
+  @keyframes call-pulse { 50% { opacity: 0.3; } }
+  @keyframes call-ring { from { transform: scale(0.9); opacity: 1; } to { transform: scale(1.35); opacity: 0; } }
+
+  /* Hidden until played (only when JS can play them) */
+  :global(html.js) [data-call-demo]:not(.is-done) .call-line:not(.is-shown),
+  :global(html.js) [data-call-demo]:not(.is-done) .call-summary:not(.is-shown) { opacity: 0; transform: translateY(12px); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .call-dot, .call-live::after { animation: none; }
+    .call-line, .call-summary { transition: none; }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-call-demo]').forEach((card) => {
+    const lines = Array.from(card.querySelectorAll<HTMLElement>('[data-call-line]'));
+    const summary = card.querySelector<HTMLElement>('[data-call-summary]');
+    const timerEl = card.querySelector<HTMLElement>('[data-call-timer]');
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let timers: number[] = [];
+    let clock = 0;
+
+    const showAll = () => {
+      lines.forEach((l) => l.classList.add('is-shown'));
+      summary?.classList.add('is-shown');
+      card.classList.add('is-done');
+      if (timerEl) timerEl.textContent = '01:12';
+    };
+    if (reduced) return showAll();
+
+    const play = () => {
+      timers.forEach(clearTimeout);
+      clearInterval(clock);
+      timers = [];
+      card.classList.remove('is-done');
+      lines.forEach((l) => l.classList.remove('is-shown'));
+      summary?.classList.remove('is-shown');
+      let secs = 0;
+      if (timerEl) timerEl.textContent = '00:00';
+      clock = window.setInterval(() => {
+        secs += 1;
+        if (timerEl) timerEl.textContent = `${String(Math.floor(secs / 60)).padStart(2, '0')}:${String(secs % 60).padStart(2, '0')}`;
+      }, 1000);
+      let t = 300;
+      lines.forEach((l) => {
+        timers.push(window.setTimeout(() => l.classList.add('is-shown'), t));
+        t += 900 + l.textContent!.length * 18;
+      });
+      timers.push(window.setTimeout(() => {
+        summary?.classList.add('is-shown');
+        clearInterval(clock);
+      }, t));
+    };
+
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) {
+        io.disconnect();
+        play();
+      }
+    }, { threshold: 0.35 });
+    io.observe(card);
+    card.querySelector('[data-call-replay]')?.addEventListener('click', play);
+  });
+</script>

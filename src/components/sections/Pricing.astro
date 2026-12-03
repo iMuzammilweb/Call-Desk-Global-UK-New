@@ -1,0 +1,88 @@
+---
+import { ArrowRight, Check } from '@lucide/astro';
+import SectionHeader from '../ui/SectionHeader.astro';
+import { titleCase } from '../../lib/site';
+import type { PackageItem } from '../../lib/types';
+
+interface Props {
+  packages: PackageItem[];
+  showHeader?: boolean;
+  /** Background: dark (default) or white, to keep sections alternating on each page. */
+  tone?: 'dark' | 'white';
+}
+const { packages, showHeader = true, tone = 'dark' } = Astro.props;
+const CardHeading = showHeader ? 'h3' : 'h2';
+
+const hasPrice = (p: PackageItem) =>
+  p.pricingType && !['none', 'contact'].includes(p.pricingType) && Boolean(p.price && p.price.trim());
+const buttonLabel = (p: PackageItem) => {
+  const raw = (p.buttonText || '').trim();
+  if (!hasPrice(p) && (!raw || raw.toUpperCase() === 'BOOK NOW')) return 'Request a Quote';
+  return raw ? titleCase(raw) : 'Request a Quote';
+};
+---
+
+<section id="packages-section" class:list={['scroll-mt-24 px-5 py-20 sm:px-8 sm:py-28', tone === 'white' && 'on-white']}>
+  <div class="mx-auto max-w-7xl">
+    {showHeader && <SectionHeader eyebrow="Flexible Pricing Plans" title="Pricing" accent="Plans" intro="Scalable support packages structured around your business requirements, operating hours, and call volume." />}
+
+    <ul class="grid items-stretch gap-4 lg:grid-cols-3">
+      {
+        packages.map((pkg, i) => {
+          const featured = pkg.isFeatured;
+          const card = (
+            <div class:list={['flex h-full flex-col rounded-[27px] p-7 sm:p-8', featured ? 'bg-bg' : 'glass !shadow-none']}>
+              <div class="flex items-center justify-between gap-3">
+                <span class:list={['rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em]', featured ? 'bg-accent text-on-accent' : 'border border-line text-muted']}>
+                  {pkg.badge || (featured ? 'MOST POPULAR' : 'BUSINESS PLAN')}
+                </span>
+                <span class="font-display text-sm text-faint">{String(i + 1).padStart(2, '0')}</span>
+              </div>
+              <CardHeading class="mt-8 text-[clamp(1.8rem,2.8vw,2.3rem)] tracking-[-0.035em]">{titleCase(pkg.name)}</CardHeading>
+              {pkg.subtitle && <p class="mt-2 text-muted">{pkg.subtitle}</p>}
+              <p class="mt-6 border-b border-line pb-6">
+                {hasPrice(pkg) ? (
+                  <>
+                    <span class="font-display text-4xl font-bold">{pkg.price}</span>
+                    {pkg.pricingType === 'monthly' && <span class="ml-1.5 text-sm text-muted">/ month</span>}
+                    {pkg.setupFee && <span class="mt-1 block text-sm text-muted">Setup fee: {pkg.setupFee}</span>}
+                  </>
+                ) : (
+                  <span class="text-sm font-semibold text-accent-text">Custom Quote Based on Volume</span>
+                )}
+              </p>
+              <p class="pt-6 text-xs font-bold uppercase tracking-[0.16em] text-accent-text">Included in this plan</p>
+              <ul class="flex-1 space-y-3 py-5">
+                {pkg.features
+                  .filter((f) => f.enabled)
+                  .map((f) => (
+                    <li class="flex items-start gap-3 text-[15px]">
+                      <Check class="mt-1 size-4 shrink-0 text-accent-text" stroke-width={2.5} />
+                      <span>{titleCase(f.text)}</span>
+                    </li>
+                  ))}
+              </ul>
+              <p class="mb-3 text-center text-[11px] font-semibold uppercase tracking-wider text-muted">{pkg.ctaText || 'ASK FOR MORE DETAILS'}</p>
+              <button type="button" data-open-dialog="quote" data-package={pkg.name} class:list={['btn w-full', featured ? 'btn-glow' : 'btn-glass']}>
+                {buttonLabel(pkg)} <ArrowRight class="size-4" />
+              </button>
+            </div>
+          );
+          return (
+            <li data-reveal style={`--reveal-delay:${i * 80}ms`} class:list={[featured && 'grad-border rounded-[28px] p-px shadow-[0_40px_80px_-40px_rgb(var(--t-accent-rgb)/0.6)]']}>
+              {card}
+            </li>
+          );
+        })
+      }
+    </ul>
+
+    <div class="glass mt-10 flex flex-col items-center justify-between gap-6 rounded-3xl p-6 !shadow-none sm:p-8 lg:flex-row" data-reveal>
+      <div class="text-center lg:text-left">
+        <p class="font-display text-lg font-semibold">Need a multi-location or custom setup?</p>
+        <p class="mt-1 max-w-2xl text-muted">Our team can structure a dedicated communication workflow around your hours, branches, and customer goals.</p>
+      </div>
+      <button type="button" class="btn btn-glow w-full shrink-0 sm:w-auto" data-open-dialog="consultation">Book a Consultation <ArrowRight class="size-4" /></button>
+    </div>
+  </div>
+</section>

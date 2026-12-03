@@ -1,0 +1,44 @@
+---
+/** Glass card: copy on the left, world map with pulsing locations on the right. */
+import { ArrowRight } from '@lucide/astro';
+import Picture from '../ui/Picture.astro';
+
+interface Props {
+  cta?: { label: string; href?: string };
+}
+const { cta = { label: 'Discuss Your Market Needs' } } = Astro.props;
+
+// Approximate positions on the world_map artwork (percent of width / height)
+const pins = [
+  { x: 47.5, y: 30 },
+  { x: 28.5, y: 37 },
+  { x: 66, y: 46 },
+  { x: 86.5, y: 78 },
+  { x: 80, y: 40 },
+];
+---
+
+<section id="global-coverage-section" class="px-5 py-20 sm:px-8 sm:py-28">
+  <div class="mx-auto max-w-7xl">
+    <div class="glass relative overflow-hidden rounded-[32px] p-8 sm:p-14" data-reveal>
+      <div class="relative z-10 max-w-md">
+        <p class="eyebrow">International Support Readiness</p>
+        <h2 class="mt-4 text-[clamp(2rem,4vw,3.2rem)] tracking-[-0.04em]">Global Reach. <span class="grad-text">Personal Support.</span></h2>
+        <p class="mt-4 text-muted">Supporting businesses with reliable customer communication, structured call handling, and dedicated account oversight tailored to your operations.</p>
+        {
+          cta.href ? (
+            <a href={cta.href} class="btn btn-glow mt-8">{cta.label} <ArrowRight class="size-4" /></a>
+          ) : (
+            <button type="button" class="btn btn-glow mt-8" data-open-dialog="consultation">{cta.label} <ArrowRight class="size-4" /></button>
+          )
+        }
+      </div>
+      <div class="relative mt-10 lg:absolute lg:inset-y-6 lg:right-6 lg:mt-0 lg:w-[58%]" aria-hidden="true">
+        <div class="art-stage relative h-full overflow-hidden">
+          <Picture name="world_map" alt="World map showing Callingdesk Global international customer support coverage" sizes="(max-width: 1023px) 92vw, 55vw" width={1200} height={675} class="art-tint h-full w-full object-contain opacity-80 artwork-blend" />
+          {pins.map((p, i) => <span class="map-pin" style={`left:${p.x}%;top:${p.y}%;--d:${i * -0.6}s`} />)}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

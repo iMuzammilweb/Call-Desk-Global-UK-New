@@ -1,0 +1,159 @@
+---
+import { ArrowRight } from '@lucide/astro';
+import Picture from '../ui/Picture.astro';
+import type { WebsiteContent } from '../../lib/types';
+
+interface Props {
+  hero: WebsiteContent['hero'];
+}
+const { hero } = Astro.props;
+
+// "YOUR BUSINESS, EVERYWHERE. OUR VOICE, WORLDWIDE." -> sentence case; last sentence in the gradient.
+const sentenceCase = (s: string) => {
+  const lower = s.toLowerCase();
+  return lower.charAt(0).toUpperCase() + lower.slice(1);
+};
+const normalise = (s: string) => (s === s.toUpperCase() ? sentenceCase(s) : s);
+const sentences = ((hero.mainHeading || '').match(/[^.!?]+[.!?]?/g) || []).map((s) => s.trim()).filter(Boolean);
+const accentLine = sentences.length > 1 ? normalise(sentences.pop()!) : '';
+const leadLines = sentences.map(normalise);
+
+const bars = Array.from({ length: 72 }, (_, i) => 18 + Math.round(Math.abs(Math.sin(i * 0.55) * Math.cos(i * 0.17)) * 82));
+---
+
+<section id="hero-section" class="relative isolate overflow-hidden">
+  <!-- Running particle network in the background -->
+  <canvas data-particles class="pointer-events-none absolute inset-0 -z-10 size-full" aria-hidden="true"></canvas>
+  <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-32 bg-gradient-to-t from-bg to-transparent"></div>
+
+  <div class="mx-auto grid max-w-7xl items-center gap-10 px-5 pb-4 pt-10 sm:px-8 sm:pt-12 lg:grid-cols-[1.1fr_1fr] lg:gap-12">
+    <!-- Copy -->
+    <div>
+      <h1 class="text-[clamp(2rem,3.6vw,3.25rem)] leading-[1.06] tracking-[-0.04em]">
+        {leadLines.map((l) => <span class="block">{l}</span>)}
+        {accentLine && <span class="grad-text block">{accentLine}</span>}
+      </h1>
+      <p class="mt-5 max-w-[52ch] text-lg text-muted">{hero.description}</p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <button type="button" class="btn btn-glow" data-open-dialog="consultation">
+          {hero.primaryCtaText || 'Schedule a Demo'} <ArrowRight class="size-4" />
+        </button>
+        <a href="/services" class="btn btn-glass">{hero.secondaryCtaText || 'Explore Our Solutions'}</a>
+      </div>
+    </div>
+
+    <!-- Visual -->
+    <div class="art-stage mx-auto w-full max-w-[580px]">
+      <Picture
+        name="hero_global"
+        alt="Call answering service headset in front of an illuminated globe — Callingdesk Global customer support"
+        sizes="(max-width: 1023px) 94vw, 46vw"
+        width={1200}
+        height={896}
+        priority
+        class="art-tint h-auto w-full artwork-blend"
+      />
+    </div>
+  </div>
+
+  <!-- Waveform across the full width -->
+  <div class="mx-auto flex h-12 max-w-7xl items-center gap-[3px] px-5 pb-4 sm:px-8" aria-hidden="true">
+    {bars.map((h, i) => <span class="wave-bar" style={`--h:${h}%;--i:${i}`} />)}
+  </div>
+</section>
+
+<script>
+  /**
+   * Particle network: slow drifting dots joined by faint lines when close.
+   * Pauses off-screen and respects reduced motion.
+   */
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-particles]');
+  const ctx = canvas?.getContext('2d');
+  if (canvas && ctx) {
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const color = '94 234 212';
+    let w = 0;
+    let h = 0;
+    let particles: { x: number; y: number; vx: number; vy: number; r: number }[] = [];
+    let running = false;
+    let visible = true;
+    let raf = 0;
+
+    const resize = () => {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = rect.width;
+      h = rect.height;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const count = Math.min(90, Math.max(28, Math.round((w * h) / 16000)));
+      particles = Array.from({ length: count }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        vx: (Math.random() - 0.5) * 0.35,
+        vy: (Math.random() - 0.5) * 0.35,
+        r: Math.random() * 1.6 + 0.6,
+      }));
+    };
+
+    const draw = () => {
+      ctx.clearRect(0, 0, w, h);
+      const max = 130;
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        if (!still) {
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.x < -10) p.x = w + 10;
+          if (p.x > w + 10) p.x = -10;
+          if (p.y < -10) p.y = h + 10;
+          if (p.y > h + 10) p.y = -10;
+        }
+        for (let j = i + 1; j < particles.length; j++) {
+          const q = particles[j];
+          const d = Math.hypot(p.x - q.x, p.y - q.y);
+          if (d < max) {
+            ctx.strokeStyle = `rgb(${color} / ${(1 - d / max) * 0.22})`;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(q.x, q.y);
+            ctx.stroke();
+          }
+        }
+        ctx.fillStyle = `rgb(${color} / 0.7)`;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    };
+
+    const loop = () => {
+      draw();
+      if (running) raf = requestAnimationFrame(loop);
+    };
+    const start = () => {
+      if (running || still || !visible || document.hidden) return;
+      running = true;
+      raf = requestAnimationFrame(loop);
+    };
+    const stop = () => {
+      running = false;
+      cancelAnimationFrame(raf);
+    };
+
+    resize();
+    draw();
+    new ResizeObserver(() => {
+      resize();
+      draw();
+    }).observe(canvas);
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      if (visible) start();
+      else stop();
+    }).observe(canvas);
+    document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
+  }
+</script>

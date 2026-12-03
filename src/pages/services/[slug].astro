@@ -1,0 +1,98 @@
+---
+/**
+ * One crawlable page per service (e.g. /services/call-answering).
+ * All copy comes from the existing service content in the database plus the
+ * original capability bullets — no new marketing text.
+ */
+import { ArrowLeft, ArrowRight, ArrowUpRight, CircleCheck } from '@lucide/astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/ui/Icon.astro';
+import { DEFAULT_CAPABILITIES, SERVICE_CAPABILITIES, getSiteData, serviceSlug } from '../../lib/site';
+import { serviceMeta, serviceNode } from '../../lib/seo';
+
+const site = getSiteData();
+const slug = String(Astro.params.slug || '').toLowerCase();
+const service = site.services.find((s) => serviceSlug(s.id) === slug);
+if (!service) return Astro.rewrite('/404');
+
+const meta = serviceMeta(service);
+const capabilities = SERVICE_CAPABILITIES[service.id] || DEFAULT_CAPABILITIES;
+const others = site.services.filter((s) => s.id !== service.id);
+---
+
+<BaseLayout
+  title={meta.title}
+  description={meta.description}
+  breadcrumbs={[
+    { name: 'Our Solutions', path: '/services' },
+    { name: service.name, path: `/services/${slug}` },
+  ]}
+  schema={[serviceNode(service)]}
+>
+  <section class="px-5 pb-16 pt-10 sm:px-8 sm:pt-14">
+    <div class="mx-auto max-w-7xl">
+      <nav aria-label="Breadcrumb" class="text-sm text-muted">
+        <ol class="flex flex-wrap items-center gap-2">
+          <li><a href="/" class="hover:text-fg">Home</a></li>
+          <li aria-hidden="true">/</li>
+          <li><a href="/services" class="hover:text-fg">Our Solutions</a></li>
+          <li aria-hidden="true">/</li>
+          <li aria-current="page" class="text-fg">{service.name}</li>
+        </ol>
+      </nav>
+
+      <div class="mt-10 grid items-start gap-10 lg:grid-cols-[1.2fr_0.8fr] lg:gap-16">
+        <div>
+          <span class="icon-ring size-16"><Icon name={service.icon} class="size-7" /></span>
+          <p class="eyebrow mt-6">Callingdesk Global Solution</p>
+          <h1 class="mt-4 text-[clamp(2.2rem,4.6vw,3.8rem)] leading-[1.02] tracking-[-0.045em]">{service.name}</h1>
+          <p class="mt-6 text-xl text-muted">{service.shortDescription}</p>
+          {service.fullDescription && service.fullDescription !== service.shortDescription && <p class="mt-5 text-lg text-muted">{service.fullDescription}</p>}
+          <div class="mt-8 flex flex-wrap gap-3">
+            <button type="button" class="btn btn-glow" data-open-dialog="consultation" data-service={service.name}>
+              Book a Consultation <ArrowRight class="size-4" />
+            </button>
+            <a href="/pricing" class="btn btn-glass">Pricing Plans</a>
+          </div>
+        </div>
+
+        <div class="glass rounded-[32px] p-7 !shadow-none sm:p-9">
+          <h2 class="font-display text-xl font-semibold tracking-[-0.02em]">What’s included</h2>
+          <ul class="mt-6 space-y-4">
+            {
+              capabilities.map((point) => (
+                <li class="flex items-start gap-3">
+                  <CircleCheck class="mt-0.5 size-5 shrink-0 text-accent-text" />
+                  <span>{point}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="on-white px-5 py-20 sm:px-8">
+    <div class="mx-auto max-w-7xl">
+      <h2 class="h-section">One Partner. <span class="grad-text">Multiple Solutions.</span></h2>
+      <ul class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {
+          others.map((s) => (
+            <li>
+              <a href={`/services/${serviceSlug(s.id)}`} class="glass glass-hover group flex h-full flex-col rounded-3xl p-6 !shadow-none">
+                <span class="flex items-center justify-between">
+                  <span class="icon-ring size-11"><Icon name={s.icon} class="size-5" /></span>
+                  <ArrowUpRight class="size-5 text-muted transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent-text" />
+                </span>
+                <span class="mt-5 font-display text-lg font-semibold tracking-[-0.02em]">{s.name}</span>
+                <span class="mt-2 text-[15px] text-muted">{s.shortDescription}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <a href="/services" class="mt-10 inline-flex items-center gap-2 font-semibold text-accent-text hover:underline"><ArrowLeft class="size-4" /> Our Solutions</a>
+    </div>
+  </section>
+</BaseLayout>

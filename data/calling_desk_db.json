@@ -1,0 +1,911 @@
+{
+  "packages": [
+    {
+      "id": "pkg-call-answering",
+      "name": "CALL ANSWERING",
+      "subtitle": "Essential Call Management",
+      "tagline": "Professional receptionist coverage for your business telephone lines.",
+      "isFeatured": false,
+      "enabled": true,
+      "order": 1,
+      "pricingType": "contact",
+      "price": "",
+      "ctaText": "ASK FOR MORE DETAILS",
+      "buttonText": "BOOK NOW",
+      "badge": "ESSENTIAL",
+      "styleVariant": "white",
+      "features": [
+        {
+          "id": "f1-1",
+          "text": "Call Answering Services",
+          "enabled": true
+        },
+        {
+          "id": "f1-2",
+          "text": "Dedicated Accounts Manager",
+          "enabled": true
+        },
+        {
+          "id": "f1-3",
+          "text": "Monthly Progress Report",
+          "enabled": true
+        },
+        {
+          "id": "f1-4",
+          "text": "Daily Excel Report",
+          "enabled": true
+        },
+        {
+          "id": "feat_1789476548649",
+          "text": "EPOS  System",
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "id": "pkg-all-in-1",
+      "name": "ALL IN 1 SOLUTION",
+      "subtitle": "Complete Growth & Operations Suite",
+      "tagline": "The comprehensive global business growth, call handling and omnichannel marketing package.",
+      "isFeatured": true,
+      "enabled": true,
+      "order": 2,
+      "pricingType": "contact",
+      "price": "",
+      "ctaText": "ASK FOR MORE DETAILS",
+      "buttonText": "BOOK NOW",
+      "badge": "MOST POPULAR • ALL-IN-ONE",
+      "styleVariant": "dark",
+      "features": [
+        {
+          "id": "f2-1",
+          "text": "Call Answering Services",
+          "enabled": true
+        },
+        {
+          "id": "f2-2",
+          "text": "Dedicated Accounts Manager",
+          "enabled": true
+        },
+        {
+          "id": "f2-3",
+          "text": "Discount Vouchers",
+          "enabled": true
+        },
+        {
+          "id": "f2-5",
+          "text": "SMS Marketing",
+          "enabled": true
+        },
+        {
+          "id": "f2-7",
+          "text": "Email Marketing",
+          "enabled": true
+        },
+        {
+          "id": "f2-8",
+          "text": "Data Collection",
+          "enabled": true
+        },
+        {
+          "id": "f2-9",
+          "text": "Upselling Your Menu",
+          "enabled": true
+        },
+        {
+          "id": "f2-10",
+          "text": "Diverting Customer",
+          "enabled": true
+        },
+        {
+          "id": "f2-11",
+          "text": "Social Media Marketing",
+          "enabled": true
+        },
+        {
+          "id": "f2-12",
+          "text": "Monthly Progress Report",
+          "enabled": true
+        },
+        {
+          "id": "f2-13",
+          "text": "Daily Excel Report",
+          "enabled": true
+        },
+        {
+          "id": "f2-14",
+          "text": "EPOS  System",
+          "enabled": true
+        },
+        {
+          "id": "f2-15",
+          "text": "GRAPHIC DESIGNS & MENUS",
+          "enabled": true
+        },
+        {
+          "id": "f2-16",
+          "text": "REVIEWS & FEEDBACK",
+          "enabled": true
+        },
+        {
+          "id": "f2-18",
+          "text": "3RD PARTY INTEGRATION",
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "id": "pkg-customize",
+      "name": "CUSTOMIZE",
+      "subtitle": "Bespoke Business Architecture",
+      "tagline": "Tailor a flexible suite of calling, reporting and digital capabilities.",
+      "isFeatured": false,
+      "enabled": true,
+      "order": 3,
+      "pricingType": "contact",
+      "price": "",
+      "ctaText": "ASK FOR MORE DETAILS",
+      "buttonText": "BOOK NOW",
+      "badge": "FLEXIBLE",
+      "styleVariant": "white",
+      "features": [
+        {
+          "id": "f3-1",
+          "text": "Call Answering Services",
+          "enabled": true
+        },
+        {
+          "id": "f3-2",
+          "text": "Dedicated Accounts Manager",
+          "enabled": true
+        },
+        {
+          "id": "f3-3",
+          "text": "Discount Vouchers",
+          "enabled": true
+        },
+        {
+          "id": "f3-5",
+          "text": "Monthly Progress Report",
+          "enabled": true
+        },
+        {
+          "id": "f3-6",
+          "text": "Daily Excel Report",
+          "enabled": true
+        },
+        {
+          "id": "feat_1789476464393",
+          "text": "Upselling Your Menu",
+          "enabled": true
+        },
+        {
+          "id": "feat_1789476477849",
+          "text": "Data Collection",
+          "enabled": true
+        },
+        {
+          "id": "feat_1789476559704",
+          "text": "EPOS  System",
+          "enabled": true
+        }
+      ]
+    }
+  ],
+  "services": [
+    {
+      "id": "srv-call-answering",
+      "name": "Call Answering Services",
+      "icon": "PhoneCall",
+      "shortDescription": "Live, branded call answering and intelligent call routing so no enquiry is missed.",
+      "fullDescription": "Represent your business professionally on every inbound call. Trained specialists answer in your brand voice, qualify callers, filter spam, and route urgent enquiries immediately.",
+      "buttonText": "Learn More",
+      "enabled": true,
+      "order": 1
+    },
+    {
+      "id": "srv-customer-support",
+      "name": "Customer Support",
+      "icon": "Headphones",
+      "shortDescription": "Responsive multichannel support resolving customer queries with warmth and precision.",
+      "fullDescription": "Deliver consistent, empathetic customer care across phone and inquiry channels, built around your product guidelines, escalation paths, and service standards.",
+      "buttonText": "Learn More",
+      "enabled": true,
+      "order": 2
+    },
+    {
+      "id": "srv-order-taking",
+      "name": "Order Taking",
+      "icon": "ShoppingCart",
+      "shortDescription": "Accurate telephone order capture integrated seamlessly with your daily workflow.",
+      "fullDescription": "Capture high-volume phone orders cleanly with zero kitchen or fulfillment confusion—confirming dietary notes, delivery details, and payment status accurately.",
+      "buttonText": "Learn More",
+      "enabled": true,
+      "order": 3
+    },
+    {
+      "id": "srv-upselling",
+      "name": "Upselling & Cross-selling",
+      "icon": "TrendingUp",
+      "shortDescription": "Consultative add-on recommendations that increase average order value naturally.",
+      "fullDescription": "Every inbound call is a growth opportunity. Specialists suggest relevant upgrades, bundles, and complementary offers to boost revenue per interaction.",
+      "buttonText": "Learn More",
+      "enabled": true,
+      "order": 4
+    },
+    {
+      "id": "srv-marketing",
+      "name": "Marketing & Promotions",
+      "icon": "Megaphone",
+      "shortDescription": "Targeted promotional outreach and seasonal offer campaigns tailored to customers.",
+      "fullDescription": "Promote new launches, loyalty vouchers, and seasonal offers directly to your audience with measurable response tracking.",
+      "buttonText": "Learn More",
+      "enabled": true,
+      "order": 5
+    },
+    {
+      "id": "srv-email-sms",
+      "name": "Email & SMS Campaigns",
+      "icon": "Mail",
+      "shortDescription": "Structured customer re-engagement via targeted email and SMS communications.",
+      "fullDescription": "Keep customers returning with timely SMS reminders, voucher follow-ups, and branded email outreach managed cleanly alongside your phone support.",
+      "buttonText": "Learn More",
+      "enabled": true,
+      "order": 6
+    },
+    {
+      "id": "srv-data-reporting",
+      "name": "Data Collection & Reporting",
+      "icon": "BarChart3",
+      "shortDescription": "Structured caller data capture, daily spreadsheets, and clear performance insights.",
+      "fullDescription": "Turn every conversation into actionable business intelligence with daily Excel logs, CRM data hygiene, and monthly operational progress reports.",
+      "buttonText": "Learn More",
+      "enabled": true,
+      "order": 7
+    }
+  ],
+  "industries": [
+    {
+      "id": "ind-restaurants",
+      "name": "Restaurants & Food Businesses",
+      "icon": "Utensils",
+      "description": "Telephone order taking, menu upselling, table reservations, and busy-hour call coverage without slowing down kitchen staff.",
+      "enabled": true,
+      "order": 1
+    },
+    {
+      "id": "ind-ecommerce",
+      "name": "E-commerce",
+      "icon": "ShoppingBag",
+      "description": "Order status assistance, returns coordination, product guidance, and responsive customer support across channels.",
+      "enabled": true,
+      "order": 2
+    },
+    {
+      "id": "ind-retail",
+      "name": "Retail",
+      "icon": "Store",
+      "description": "Branch enquiry routing, stock availability checks, click-and-collect coordination, and promotional campaign support.",
+      "enabled": true,
+      "order": 3
+    },
+    {
+      "id": "ind-hospitality",
+      "name": "Hospitality",
+      "icon": "Building",
+      "description": "Booking confirmations, guest enquiries, front-desk overflow coverage, and attentive 24/7 caller care.",
+      "enabled": true,
+      "order": 4
+    },
+    {
+      "id": "ind-professional",
+      "name": "Professional Services",
+      "icon": "Briefcase",
+      "description": "Client intake, consultation scheduling, discreet call screening, and accurate message relay for busy practices.",
+      "enabled": true,
+      "order": 5
+    }
+  ],
+  "brands": [
+    {
+      "id": "b-fuelled",
+      "name": "PERI PERI  SHAQ",
+      "logoText": "PERI PERI CHICKEN SHAQ",
+      "enabled": true,
+      "order": 1
+    },
+    {
+      "id": "b-dixons",
+      "name": "Dixons Milk Ice",
+      "logoText": "DIXONS MILK ICE",
+      "enabled": true,
+      "order": 2
+    },
+    {
+      "id": "b-1",
+      "name": "Amaans Grill House",
+      "logoText": "AMAANS BRADFORD",
+      "enabled": true,
+      "order": 3,
+      "logoUrl": ""
+    },
+    {
+      "id": "brand-1790617327310",
+      "name": "NO 39",
+      "logoText": "NO 39 DARWEN",
+      "logoUrl": "",
+      "enabled": true,
+      "order": 5
+    },
+    {
+      "id": "brand-1790617342931",
+      "name": "MIAMI CHK",
+      "logoText": "MIAMI CHICKEN ",
+      "logoUrl": "",
+      "enabled": true,
+      "order": 6
+    },
+    {
+      "id": "brand-1790617403475",
+      "name": "ROYALZ ",
+      "logoText": "ROYALZ FAST FOOD",
+      "logoUrl": "",
+      "enabled": true,
+      "order": 7
+    },
+    {
+      "id": "brand-1790011837845",
+      "name": "NO 39",
+      "logoText": "NO 39 BLACKBURN",
+      "logoUrl": "",
+      "enabled": true,
+      "order": 15
+    }
+  ],
+  "content": {
+    "hero": {
+      "mainHeading": "YOUR BUSINESS, EVERYWHERE. OUR VOICE, WORLDWIDE.",
+      "supportingHeading": "Connect with customers across borders.",
+      "description": "Connect with customers across borders. Deliver exceptional support, simplify operations, and grow your business globally with Callingdesk Global.",
+      "primaryCtaText": "Schedule a Demo",
+      "secondaryCtaText": "Explore Our Solutions"
+    },
+    "challenges": {
+      "heading": "STRUGGLING WITH THESE CHALLENGES?",
+      "ctaText": "VIEW OUR SERVICES",
+      "items": [
+        {
+          "id": "ch-1",
+          "text": "Missing important customer calls?",
+          "icon": "PhoneMissed"
+        },
+        {
+          "id": "ch-2",
+          "text": "Losing potential customers?",
+          "icon": "UserMinus"
+        },
+        {
+          "id": "ch-3",
+          "text": "Too many enquiries to handle?",
+          "icon": "Inbox"
+        },
+        {
+          "id": "ch-4",
+          "text": "Customers waiting too long for support?",
+          "icon": "Clock"
+        },
+        {
+          "id": "ch-5",
+          "text": "Difficult to manage your phone lines?",
+          "icon": "Sliders"
+        },
+        {
+          "id": "ch-6",
+          "text": "Need more professional customer service?",
+          "icon": "ShieldCheck"
+        },
+        {
+          "id": "ch-7",
+          "text": "Want to increase sales and conversions?",
+          "icon": "TrendingUp"
+        }
+      ]
+    },
+    "solution": {
+      "heading": "CALLINGDESK GLOBAL IS YOUR SOLUTION",
+      "title": "Transform Customer Communication Into Sustainable Growth",
+      "description": "From handling customer calls to generating leads and supporting your sales process, Callingdesk Global gives your business the communication support it needs to perform at its best.",
+      "benefits": [
+        "PROFESSIONAL CUSTOMER SUPPORT",
+        "ALL-IN-ONE COMMUNICATION SOLUTION",
+        "IMPROVED CUSTOMER EXPERIENCE"
+      ],
+      "ctaText": "SCHEDULE A DEMO"
+    },
+    "whyChooseUs": {
+      "heading": "WHY CALLINGDESK GLOBAL?",
+      "items": [
+        {
+          "id": "w-1",
+          "title": "Professional Agents",
+          "description": "Experienced specialists trained to represent your brand with clarity, warmth, and consistent telephone etiquette.",
+          "icon": "Award"
+        },
+        {
+          "id": "w-2",
+          "title": "Dedicated Account Manager",
+          "description": "A single, responsive point of contact overseeing onboarding, call scripting, and continuous quality alignment.",
+          "icon": "UserCheck"
+        },
+        {
+          "id": "w-3",
+          "title": "Scalable Solutions",
+          "description": "Flexible coverage that adapts effortlessly to peak demand, campaign launches, and evolving operational needs.",
+          "icon": "Maximize2"
+        },
+        {
+          "id": "w-4",
+          "title": "A True Business Partner",
+          "description": "Structured around measurable customer satisfaction, retention, and long-term commercial growth.",
+          "icon": "Handshake"
+        }
+      ]
+    },
+    "howItWorks": {
+      "steps": [
+        {
+          "stepNumber": "01",
+          "title": "CONNECT",
+          "description": "Understand your business, goals, and customer requirements."
+        },
+        {
+          "stepNumber": "02",
+          "title": "CUSTOMIZE",
+          "description": "Build a support solution suited to your business operations."
+        },
+        {
+          "stepNumber": "03",
+          "title": "SUPPORT",
+          "description": "Handle customer communications professionally and consistently."
+        },
+        {
+          "stepNumber": "04",
+          "title": "GROW",
+          "description": "Help improve customer experience, operational efficiency, and business growth."
+        }
+      ]
+    },
+    "contactInfo": {
+      "companyName": "Callingdesk Global",
+      "tagline": "CONNECT • SUPPORT • GROW",
+      "email": "Support-system@callingdesk.co.uk",
+      "phone": "+44 7836 725187",
+      "address": "263 Harrow Road, Wembley, HA9 6BJ, United Kingdom",
+      "hours": "Monday – Sunday: 12:00 pm – 12:00 am  | 24/7 Priority Emergency Handling Available",
+      "socials": [
+        {
+          "platform": "Instagram",
+          "url": "https://www.instagram.com/callingdesk.uk?stkn=NmJmYTRvdGN0dGg2&utm_source=qr"
+        },
+        {
+          "platform": "WhatsApp",
+          "url": "https://wa.me/message/OQMF5O7LXNZPF1"
+        },
+        {
+          "platform": "Facebook",
+          "url": "https://facebook.com"
+        },
+        {
+          "platform": "LinkedIn",
+          "url": "https://linkedin.com"
+        }
+      ],
+      "socialLinks": {
+        "instagram": "https://www.instagram.com/callingdesk.uk?stkn=NmJmYTRvdGN0dGg2&utm_source=qr",
+        "whatsapp": "https://wa.me/message/OQMF5O7LXNZPF1",
+        "facebook": "https://facebook.com",
+        "linkedin": "https://linkedin.com"
+      }
+    },
+    "socialLinks": {
+      "instagram": "https://www.instagram.com/callingdesk.uk?stkn=NmJmYTRvdGN0dGg2&utm_source=qr",
+      "whatsapp": "https://wa.me/message/OQMF5O7LXNZPF1",
+      "facebook": "https://facebook.com",
+      "linkedin": "https://linkedin.com"
+    }
+  },
+  "leads": [],
+  "stores": [
+    {
+      "id": "store-amaans-1",
+      "name": "Amaans Grill House",
+      "businessType": "Restaurant",
+      "ownerName": "Tariq Mahmood",
+      "email": "orders@amaansgrillhouse.co.uk",
+      "phone": "+44 1274 722777",
+      "address": "111 High Street, Bradford BD1 4PQ",
+      "status": "Active",
+      "packageId": "pkg-all-in-1",
+      "assignedStaffId": "user-staff-1",
+      "openingHours": "Mon – Sun: 16:00 – 23:30",
+      "specialInstructions": "Confirm allergy alerts on platters. Deliveries over £20 receive complimentary garlic dip.",
+      "createdAt": "2026-09-01T10:00:00.000Z"
+    },
+    {
+      "id": "store-pepes-2",
+      "name": "Pepe's Piri Piri",
+      "businessType": "Takeaway",
+      "ownerName": "Zayd Rahman",
+      "email": "leeds@pepespiripiri.co.uk",
+      "phone": "+44 113 244 8899",
+      "address": "48 Cardigan Road, Headingley, Leeds LS6 3AG",
+      "status": "Active",
+      "packageId": "pkg-order-taking",
+      "assignedStaffId": "user-staff-1",
+      "openingHours": "Mon – Sun: 11:30 – 23:00",
+      "specialInstructions": "Confirm spice level (Lemon & Herb, Mild, Hot, Extra Hot). Clarify Delivery or Collection.",
+      "createdAt": "2026-09-01T10:00:00.000Z"
+    },
+    {
+      "id": "store-tops-3",
+      "name": "Tops Pizza",
+      "businessType": "Takeaway",
+      "ownerName": "Mo Qureshi",
+      "email": "info@topspizza.co.uk",
+      "phone": "+44 20 8998 1122",
+      "address": "22 Broadway, Ealing, London W5 2NP",
+      "status": "Active",
+      "packageId": "pkg-call-handling",
+      "assignedStaffId": "user-staff-1",
+      "openingHours": "Mon – Sun: 12:00 – 01:00",
+      "specialInstructions": "Check crust type (Thin, Deep Pan, Stuffed Crust). Mention 2-for-1 deal.",
+      "createdAt": "2026-09-01T10:00:00.000Z"
+    }
+  ],
+  "users": [
+    {
+      "id": "user-admin-1",
+      "email": "admin@callingdesk.co.uk",
+      "passwordHash": "scrypt$85cb32ab85fed49a17f8c696e4686d0c$daec3f25179813665e99238d98518f9e2b0d7df33eb792961743b4d1d38551b7ea3b69ae3ce86161e9385ee8e265884eab725ad25189e8970ab4df1f273f7cbd",
+      "name": "Calling Desk Super Admin",
+      "role": "admin",
+      "status": "Active",
+      "createdAt": "2026-09-01T08:00:00.000Z",
+      "lastLoginAt": "2026-12-03T15:46:33.372Z"
+    },
+    {
+      "id": "user-staff-1",
+      "email": "staff@callingdesk.co.uk",
+      "passwordHash": "scrypt$f8e8d25362d2d0abcf378233d31ca3e5$a45e4e50179dc823ae7640b5205b10f61d891a84c9b15622662af52eb1f1209386bb4ab1e309ae6c481dbc8c3248fe510e560cb9e126d671b5cabfd2575a1df6",
+      "name": "Sarah Jenkins (Telephony Lead)",
+      "role": "staff",
+      "status": "Active",
+      "createdAt": "2026-09-01T08:00:00.000Z",
+      "lastLoginAt": "2026-12-03T15:45:45.113Z"
+    },
+    {
+      "id": "user-store-1",
+      "email": "store@callingdesk.co.uk",
+      "passwordHash": "scrypt$42b713d776ae81b4833a84e90a731ac8$e0137aebf0e75700d61b9b58ffc34ea3053d53a12b6274e16fd4d548c11a01c3e344b7da7ae0f5ed4a4db2848aec316aff8607aff7d4620a6760dbd603a0f532",
+      "name": "Amaans Grill House Manager",
+      "role": "store",
+      "storeId": "store-amaans-1",
+      "storeName": "Amaans Grill House",
+      "status": "Active",
+      "createdAt": "2026-09-01T08:00:00.000Z",
+      "lastLoginAt": "2026-12-03T15:45:45.345Z"
+    }
+  ],
+  "orders": [],
+  "menus": [
+    {
+      "id": "m-1",
+      "storeId": "store-amaans-1",
+      "category": "Grill & Platters",
+      "name": "Mixed Grill Platter (Regular)",
+      "description": "Succulent lamb chops, seekh kebabs, chicken tikka, and wings on a bed of fresh onions.",
+      "price": 16.95,
+      "isAvailable": true,
+      "dietaryNotes": "Halal"
+    },
+    {
+      "id": "m-2",
+      "storeId": "store-amaans-1",
+      "category": "Grill & Platters",
+      "name": "Jumbo Family Grill Platter",
+      "description": "Double portion mixed grill with 2 freshly baked naans, salad, and signature dips.",
+      "price": 29.95,
+      "isAvailable": true,
+      "dietaryNotes": "Halal"
+    },
+    {
+      "id": "m-3",
+      "storeId": "store-amaans-1",
+      "category": "Traditional Curries",
+      "name": "Lamb Karahi (Desi Style)",
+      "description": "Slow-cooked tender Yorkshire spring lamb prepared in wok spices with ginger.",
+      "price": 13.5,
+      "isAvailable": true,
+      "dietaryNotes": "Halal"
+    },
+    {
+      "id": "m-4",
+      "storeId": "store-amaans-1",
+      "category": "Traditional Curries",
+      "name": "Chicken Tikka Masala",
+      "description": "Marinated roasted chicken pieces in spiced creamy tomato and fenugreek gravy.",
+      "price": 11.95,
+      "isAvailable": true,
+      "dietaryNotes": "Halal, Dairy"
+    },
+    {
+      "id": "m-5",
+      "storeId": "store-amaans-1",
+      "category": "Naan & Breads",
+      "name": "Garlic & Coriander Naan",
+      "description": "Freshly clay-oven tandoori baked naan with melted garlic butter.",
+      "price": 2.8,
+      "isAvailable": true,
+      "dietaryNotes": "Vegetarian, Halal"
+    },
+    {
+      "id": "m-6",
+      "storeId": "store-amaans-1",
+      "category": "Drinks",
+      "name": "Fresh Mango Lassi (Jug)",
+      "description": "Chilled sweet mango yogurt smoothie with crushed pistachio topping.",
+      "price": 4.5,
+      "isAvailable": true,
+      "dietaryNotes": "Vegetarian"
+    },
+    {
+      "id": "m-7",
+      "storeId": "store-pepes-2",
+      "category": "Chicken Meals",
+      "name": "Half Piri Piri Chicken Meal",
+      "description": "Flame-grilled half chicken with choice of spice, fries, and can of drink.",
+      "price": 9.99,
+      "isAvailable": true,
+      "dietaryNotes": "Halal"
+    },
+    {
+      "id": "m-8",
+      "storeId": "store-pepes-2",
+      "category": "Chicken Meals",
+      "name": "Piri Piri Gourmet Burger Meal",
+      "description": "Tender chicken fillet burger in brioche with mayo, lettuce, and fries.",
+      "price": 8.49,
+      "isAvailable": true,
+      "dietaryNotes": "Halal"
+    },
+    {
+      "id": "m-9",
+      "storeId": "store-pepes-2",
+      "category": "Sides",
+      "name": "Peri Salted Fries (Large)",
+      "description": "Crisp golden french fries dusted with tangy house paprika peri seasoning.",
+      "price": 2.99,
+      "isAvailable": true,
+      "dietaryNotes": "Vegetarian, Vegan"
+    }
+  ],
+  "customers": [],
+  "payments": [
+    {
+      "id": "pay-1",
+      "storeId": "store-amaans-1",
+      "storeName": "Amaans Grill House",
+      "amount": 350,
+      "currency": "GBP",
+      "type": "Monthly Package",
+      "status": "Paid",
+      "invoiceNumber": "INV-CD-2026-081",
+      "date": "2026-09-01",
+      "dueDate": "2026-09-05"
+    },
+    {
+      "id": "pay-2",
+      "storeId": "store-pepes-2",
+      "storeName": "Pepe's Piri Piri",
+      "amount": 280,
+      "currency": "GBP",
+      "type": "Monthly Package",
+      "status": "Paid",
+      "invoiceNumber": "INV-CD-2026-082",
+      "date": "2026-09-01",
+      "dueDate": "2026-09-05"
+    }
+  ],
+  "promotions": [
+    {
+      "id": "promo-1",
+      "storeId": "store-amaans-1",
+      "code": "AMAANS10",
+      "title": "10% Off Telephone Collection",
+      "discountPercent": 10,
+      "description": "Valid on telephone orders over £25 collected in-store.",
+      "isActive": true,
+      "validUntil": "2026-12-31"
+    },
+    {
+      "id": "promo-2",
+      "storeId": "store-pepes-2",
+      "code": "PEPES5WING",
+      "title": "5 Free Wings on Family Order",
+      "discountPercent": 15,
+      "description": "Mention to phone operator when placing order.",
+      "isActive": true,
+      "validUntil": "2026-11-30"
+    }
+  ],
+  "navbar": {
+    "items": [
+      {
+        "id": "nav-home",
+        "label": "Home",
+        "targetType": "page",
+        "page": "home",
+        "icon": "Home",
+        "enabled": true,
+        "order": 1,
+        "roles": [
+          "all"
+        ]
+      },
+      {
+        "id": "nav-about",
+        "label": "About",
+        "targetType": "page",
+        "page": "about",
+        "icon": "Info",
+        "enabled": true,
+        "order": 2,
+        "roles": [
+          "all"
+        ]
+      },
+      {
+        "id": "nav-solutions",
+        "label": "Solutions",
+        "targetType": "section",
+        "sectionId": "services-section",
+        "page": "services",
+        "icon": "Layers",
+        "enabled": true,
+        "order": 3,
+        "roles": [
+          "all"
+        ],
+        "children": [
+          {
+            "id": "sub-call-answering",
+            "label": "Call Answering Services",
+            "description": "24/7 live call answering & message relay",
+            "targetType": "section",
+            "sectionId": "srv-call-answering",
+            "icon": "PhoneCall",
+            "enabled": true,
+            "order": 1,
+            "roles": [
+              "all"
+            ]
+          },
+          {
+            "id": "sub-customer-support",
+            "label": "Customer Support",
+            "description": "Multichannel telephone & inquiry care",
+            "targetType": "section",
+            "sectionId": "srv-customer-support",
+            "icon": "Headphones",
+            "enabled": true,
+            "order": 2,
+            "roles": [
+              "all"
+            ]
+          },
+          {
+            "id": "sub-order-taking",
+            "label": "Order Taking & Upselling",
+            "description": "Live EPOS order capture & menu upselling",
+            "targetType": "section",
+            "sectionId": "srv-order-taking",
+            "icon": "ShoppingBag",
+            "enabled": true,
+            "order": 3,
+            "roles": [
+              "all"
+            ]
+          },
+          {
+            "id": "sub-marketing",
+            "label": "Marketing & Campaigns",
+            "description": "Promotions, email & SMS growth campaigns",
+            "targetType": "section",
+            "sectionId": "srv-marketing",
+            "icon": "Target",
+            "enabled": true,
+            "order": 4,
+            "roles": [
+              "all"
+            ]
+          },
+          {
+            "id": "sub-reporting",
+            "label": "Data Collection & Reporting",
+            "description": "Actionable customer insights & reporting",
+            "targetType": "section",
+            "sectionId": "srv-data-reporting",
+            "icon": "FileText",
+            "enabled": true,
+            "order": 5,
+            "roles": [
+              "all"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "nav-pricing",
+        "label": "Pricing",
+        "targetType": "page",
+        "page": "packages",
+        "icon": "Layers",
+        "enabled": true,
+        "order": 4,
+        "roles": [
+          "all"
+        ]
+      },
+      {
+        "id": "nav-partners",
+        "label": "Partners",
+        "targetType": "section",
+        "sectionId": "brands-section",
+        "icon": "Users",
+        "enabled": true,
+        "order": 5,
+        "roles": [
+          "all"
+        ]
+      },
+      {
+        "id": "nav-contact",
+        "label": "Contact",
+        "targetType": "page",
+        "page": "contact",
+        "icon": "Mail",
+        "enabled": true,
+        "order": 6,
+        "roles": [
+          "all"
+        ]
+      }
+    ],
+    "styles": {
+      "backgroundColor": "rgba(17, 17, 17, 0.78)",
+      "scrolledBackgroundColor": "rgba(17, 17, 17, 0.94)",
+      "textColor": "#F5F5F5",
+      "activeColor": "#FF641A",
+      "hoverColor": "#FF641A",
+      "dropdownBgColor": "#1C1C1C",
+      "dropdownTextColor": "#F5F5F5",
+      "dropdownHoverBgColor": "#242424",
+      "fontFamily": "inherit",
+      "fontSize": "15px",
+      "fontWeight": "500",
+      "itemSpacing": "normal",
+      "showIcons": false,
+      "showPhonePill": false,
+      "phoneNumber": "",
+      "showDemoButton": true,
+      "demoButtonText": "BOOK A CONSULTATION",
+      "showAdminLock": true,
+      "isSticky": true,
+      "height": "76px"
+    }
+  },
+  "admin": {
+    "email": "Support-system@callingdesk.co.uk",
+    "passwordHash": "scrypt$b01136c1e153245e22863fa1efaf82d3$74239cb6837cb24a7fcd897f8002586ba8448a5fc76cbeeadb37f5ba1c881641a161b23343d701e01ee38a0aad0cc893bbaa394e74657e42d8a38b0ca1aede0d"
+  }
+}

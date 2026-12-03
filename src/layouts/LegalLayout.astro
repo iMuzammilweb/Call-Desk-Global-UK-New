@@ -1,0 +1,28 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+
+interface Props {
+  title: string;
+  heading: string;
+  description: string;
+  /** Small line above the heading, e.g. "Callingdesk Global • Data Protection" */
+  eyebrow: string;
+}
+const { title, heading, description, eyebrow } = Astro.props;
+---
+
+<BaseLayout title={title} description={description} ctaBand={false} breadcrumbs={[{ name: heading, path: Astro.url.pathname }]}>
+  <PageHero badge={eyebrow} title={heading} />
+  <article class="px-5 pb-24 sm:px-8">
+    <div class="legal glass mx-auto max-w-3xl space-y-5 rounded-[32px] p-7 text-[17px] leading-relaxed text-muted !shadow-none sm:p-12">
+      <slot />
+    </div>
+  </article>
+</BaseLayout>
+
+<style is:global>
+  .legal h2 { margin-top: 2rem; font-size: 1.15rem; letter-spacing: 0.02em; text-transform: uppercase; color: var(--t-fg); }
+  .legal strong { color: var(--t-fg); }
+  .legal a { color: var(--t-accent-text); text-decoration: underline; text-underline-offset: 3px; }
+</style>

@@ -1,0 +1,35 @@
+{
+  "name": "Callingdesk Global",
+  "short_name": "Callingdesk",
+  "description": "Call answering, telephone order taking and customer support for UK businesses.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#051c1c",
+  "theme_color": "#051c1c",
+  "icons": [
+    {
+      "src": "/favicon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/android-chrome-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/favicon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/android-chrome-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

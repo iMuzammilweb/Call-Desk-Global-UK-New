@@ -1,0 +1,156 @@
+---
+/**
+ * Preview shell for design concepts (/concepts/*). Each concept brings its
+ * own nav, fonts and styles; this supplies <head>, the working dialogs, the
+ * colour palettes (as CSS variables) and a floating concept/palette switcher.
+ */
+import '../styles/global.css';
+import Dialogs from '../components/Dialogs.astro';
+import { getSiteData } from '../lib/site';
+import { PALETTES } from '../lib/palettes';
+
+interface Props {
+  title: string;
+  fonts: string; // Google Fonts css2 query, e.g. "family=Plus+Jakarta+Sans:wght@400;600;800"
+  current: 'a' | 'b' | 'c';
+  bodyClass?: string;
+}
+const { title, fonts, current, bodyClass = '' } = Astro.props;
+const site = getSiteData();
+const concepts = [
+  { id: 'a', name: 'Live Desk' },
+  { id: 'b', name: 'Bold Editorial' },
+  { id: 'c', name: 'Night Signal' },
+];
+
+// One rule per palette: [data-palette="navy"] { --bg: …; … }
+const paletteCss = PALETTES.map(
+  (p) => `${p.id === 'ember' ? ':root,' : ''}:root[data-palette="${p.id}"]{${Object.entries(p.vars).map(([k, v]) => `--${k}:${v}`).join(';')}}`,
+).join('\n');
+---
+
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>{title} · Design concept · Callingdesk Global</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href={`https://fonts.googleapis.com/css2?${fonts}&display=swap`} rel="stylesheet" />
+    <style is:inline set:html={paletteCss}></style>
+    <script is:inline>
+      (function () {
+        document.documentElement.classList.add('js');
+        var p = new URLSearchParams(location.search).get('palette');
+        try {
+          if (p) localStorage.setItem('cg_concept_palette', p);
+          else p = localStorage.getItem('cg_concept_palette');
+        } catch (e) {}
+        if (p) document.documentElement.setAttribute('data-palette', p);
+      })();
+    </script>
+  </head>
+  <body class={bodyClass}>
+    <slot />
+
+    <div class="concept-switch" role="group" aria-label="Preview controls">
+      <nav aria-label="Design concepts" class="cs-row">
+        <a href="/concepts" class="cs-home">All</a>
+        {
+          concepts.map((c) => (
+            <a href={`/concepts/${c.id}`} aria-current={c.id === current ? 'page' : undefined}>
+              <span class="cs-letter">{c.id.toUpperCase()}</span>
+              <span class="cs-name">{c.name}</span>
+            </a>
+          ))
+        }
+      </nav>
+      <div class="cs-row cs-palettes" aria-label="Colour palette">
+        {
+          PALETTES.map((p) => (
+            <button type="button" data-palette-btn={p.id} title={`${p.name} — ${p.why}`} aria-label={`${p.name} palette`}>
+              <span class="cs-dots" aria-hidden="true">
+                {p.preview.map((c) => <span style={`background:${c}`} />)}
+              </span>
+              <span class="cs-name">{p.name}</span>
+            </button>
+          ))
+        }
+      </div>
+    </div>
+
+    <Dialogs services={site.services} industries={site.industries} packages={site.packages} contact={site.contact} />
+    <script>
+      import '../scripts/site';
+
+      const root = document.documentElement;
+      const buttons = document.querySelectorAll<HTMLButtonElement>('[data-palette-btn]');
+      const mark = () =>
+        buttons.forEach((b) => b.setAttribute('aria-pressed', String((root.getAttribute('data-palette') || 'ember') === b.dataset.paletteBtn)));
+      buttons.forEach((b) =>
+        b.addEventListener('click', () => {
+          const id = b.dataset.paletteBtn!;
+          root.setAttribute('data-palette', id);
+          try {
+            localStorage.setItem('cg_concept_palette', id);
+          } catch {
+            /* storage unavailable */
+          }
+          const url = new URL(location.href);
+          url.searchParams.set('palette', id);
+          history.replaceState(null, '', url);
+          mark();
+        }),
+      );
+      mark();
+    </script>
+  </body>
+</html>
+
+<style>
+  .concept-switch {
+    position: fixed;
+    left: 50%;
+    bottom: max(14px, env(safe-area-inset-bottom));
+    z-index: 60;
+    transform: translateX(-50%);
+    display: grid;
+    gap: 4px;
+    padding: 5px;
+    border-radius: 22px;
+    background: rgb(17 18 20 / 0.92);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 18px 40px -12px rgb(0 0 0 / 0.5);
+    font-family: Inter, system-ui, sans-serif;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .cs-row { display: flex; gap: 4px; justify-content: center; }
+  .cs-row a,
+  .cs-row button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border-radius: 999px;
+    color: #d6d3d1;
+    text-decoration: none;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .cs-row a:hover,
+  .cs-row button:hover { color: #fff; background: rgb(255 255 255 / 0.08); }
+  .cs-row a[aria-current='page'] { background: #fff; color: #111; }
+  .cs-row button[aria-pressed='true'] { background: rgb(255 255 255 / 0.16); color: #fff; }
+  .cs-letter { font-weight: 800; }
+  .cs-home { color: #a8a29e !important; }
+  .cs-dots { display: inline-flex; }
+  .cs-dots span { width: 12px; height: 12px; border-radius: 50%; margin-left: -4px; box-shadow: 0 0 0 1.5px rgb(17 18 20); }
+  .cs-dots span:first-child { margin-left: 0; }
+  @media (max-width: 640px) {
+    .cs-name { display: none; }
+  }
+</style>

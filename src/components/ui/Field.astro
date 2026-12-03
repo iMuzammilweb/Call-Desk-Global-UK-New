@@ -1,0 +1,62 @@
+---
+interface Option {
+  value: string;
+  label?: string;
+}
+interface Props {
+  id: string;
+  name: string;
+  label: string;
+  as?: 'input' | 'textarea' | 'select';
+  type?: string;
+  required?: boolean;
+  placeholder?: string;
+  autocomplete?: string;
+  inputmode?: 'text' | 'email' | 'tel' | 'numeric';
+  rows?: number;
+  options?: (Option | string)[];
+  value?: string;
+  class?: string;
+  maxlength?: number;
+}
+
+const {
+  id,
+  name,
+  label,
+  as = 'input',
+  type = 'text',
+  required = false,
+  placeholder,
+  autocomplete,
+  inputmode,
+  rows = 4,
+  options = [],
+  value,
+  class: className,
+  maxlength,
+} = Astro.props;
+
+const opts = options.map((o) => (typeof o === 'string' ? { value: o, label: o } : { label: o.value, ...o }));
+---
+
+<div class={className}>
+  <label for={id} class="field-label">
+    {label}{required && <span class="text-accent-text"> *</span>}
+  </label>
+  {
+    as === 'textarea' ? (
+      <textarea {id} {name} {rows} {required} {placeholder} {maxlength} class="field resize-y">{value}</textarea>
+    ) : as === 'select' ? (
+      <select {id} {name} {required} class="field">
+        {opts.map((o) => (
+          <option value={o.value} selected={o.value === value}>
+            {o.label}
+          </option>
+        ))}
+      </select>
+    ) : (
+      <input {id} {name} type={type as astroHTML.JSX.HTMLInputTypeAttribute} {required} {placeholder} {autocomplete} {inputmode} {value} {maxlength} class="field" />
+    )
+  }
+</div>
