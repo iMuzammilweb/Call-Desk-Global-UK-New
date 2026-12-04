@@ -870,6 +870,22 @@ export const INITIAL_NAVBAR: NavbarConfig = {
   },
 };
 
+/**
+ * The original sample accounts were hashed with scrypt N=16384 (~90 ms), too slow
+ * for the Workers Free plan. If a database was seeded with those exact hashes,
+ * swap in the same passwords re-hashed at the current cost (same passwords).
+ */
+const LEGACY_SEED_HASHES: Record<string, string> = {
+  'scrypt$85cb32ab85fed49a17f8c696e4686d0c$daec3f25179813665e99238d98518f9e2b0d7df33eb792961743b4d1d38551b7ea3b69ae3ce86161e9385ee8e265884eab725ad25189e8970ab4df1f273f7cbd':
+    'scrypt-n1024$161db3e12dcaf157301daea9ec0e74df$af3c3215d20161c325a3e57959187c13c6c8a535d72e7ceedc74d4b1d1068e36e827fd0054caf655dd2f7229642835af22fd0298383be94825c197e52f6920a8',
+  'scrypt$f8e8d25362d2d0abcf378233d31ca3e5$a45e4e50179dc823ae7640b5205b10f61d891a84c9b15622662af52eb1f1209386bb4ab1e309ae6c481dbc8c3248fe510e560cb9e126d671b5cabfd2575a1df6':
+    'scrypt-n1024$a4ff7a779c0fee5f57a2d70450f4acaa$f08c7e2989ecdf5f13c47179eaeed4f78e2f132c73d489c82146666e906a90d700ac17cab263643b93406e0f3d65b6fc31136794798d7862181fc2c2e03cc053',
+  'scrypt$42b713d776ae81b4833a84e90a731ac8$e0137aebf0e75700d61b9b58ffc34ea3053d53a12b6274e16fd4d548c11a01c3e344b7da7ae0f5ed4a4db2848aec316aff8607aff7d4620a6760dbd603a0f532':
+    'scrypt-n1024$baa3e9fffccda46a8db36f107a8576a2$92faebc55f92c07c1f9c8b6d06e4bae65ff450e6071b95027e21cd1356dc40b364bf6006f3db0212323b72f2ef89a3f4f146df89ef8e27555af5f63e94b99e10',
+  'scrypt$b01136c1e153245e22863fa1efaf82d3$74239cb6837cb24a7fcd897f8002586ba8448a5fc76cbeeadb37f5ba1c881641a161b23343d701e01ee38a0aad0cc893bbaa394e74657e42d8a38b0ca1aede0d':
+    'scrypt-n1024$6174a5e5aaddcf6f8b6b650911db08f7$dd90d7b71fcc8776bce7f4ff1cb9746ddc0c4094161f43ffd2119ca8aa2b07650020c5a522dbf217e87896962ee273c39081fabdd68d5bcccc7a20500642943e',
+};
+
 /** Collections, one D1 row-set each (see d1.ts). */
 export const COLLECTIONS = [
   'packages', 'services', 'industries', 'brands', 'content', 'navbar', 'admin',
@@ -928,6 +944,18 @@ export class Database {
   private migratePlaintextPasswords() {
     if (!this.writable) return;
     let changed = false;
+    const seedUpgrade = LEGACY_SEED_HASHES[this.data.admin?.passwordHash || ''];
+    if (seedUpgrade) {
+      this.data.admin.passwordHash = seedUpgrade;
+      changed = true;
+    }
+    for (const user of this.data.users || []) {
+      const upgraded = LEGACY_SEED_HASHES[user.passwordHash];
+      if (upgraded) {
+        user.passwordHash = upgraded;
+        changed = true;
+      }
+    }
     if (this.data.admin && !isHashed(this.data.admin.passwordHash)) {
       this.data.admin.passwordHash = hashPassword(this.data.admin.passwordHash || 'CallingDesk2026!');
       changed = true;

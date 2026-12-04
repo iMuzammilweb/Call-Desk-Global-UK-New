@@ -33,8 +33,12 @@ No migration step is needed.
 Optional: set a `SESSION_SECRET` secret (48+ random characters) under the Worker's *Settings → Variables and
 Secrets*. Without it a secret is generated once and kept in D1.
 
-**Plan note:** the Workers *Free* plan allows 10 ms of CPU time per request. Public pages fit, but checking a
-password (admin / portal sign-in, sign-up, password changes) needs more, so use **Workers Paid** for those to work.
+**Workers Free plan (10 ms CPU per request):** the site is tuned to fit it.
+- Passwords use scrypt at N=1024 (~4–5 ms) instead of the default N=16384 (~90 ms). On Workers Paid, raise
+  `CURRENT_N` in `src/lib/password.ts`; existing hashes keep working.
+- Public pages are kept in Cloudflare's edge cache, keyed by a content revision that changes whenever site content
+  is saved, so repeat visits use almost no CPU and admin edits still show immediately. The Cache API only works on
+  a custom domain (on `*.workers.dev` every visit is rendered).
 
 ## How data is stored
 

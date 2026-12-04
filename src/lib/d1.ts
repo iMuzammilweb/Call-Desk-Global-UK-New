@@ -17,7 +17,7 @@
  */
 import { env } from 'cloudflare:workers';
 import seed from '../../data/calling_desk_db.json';
-import { COLLECTIONS, Database, normalizeData, type CollectionName, type DatabaseSchema } from './db';
+import { COLLECTIONS, Database, PUBLIC_COLLECTIONS, normalizeData, type CollectionName, type DatabaseSchema } from './db';
 
 const PART_SIZE = 500_000; // characters per row; D1 rows can be up to 2 MB
 
@@ -123,8 +123,23 @@ export async function commit(loaded: LoadedDb): Promise<void> {
       stmts.push(DB.prepare(`INSERT INTO cd_collections (name, part, data) SELECT ?, ?, ? WHERE ${guard}`).bind(name, part, chunk, next)),
     );
   }
+  // Public content changed: bump public_rev so cached pages are rebuilt (middleware.ts).
+  if (changed.some((name) => PUBLIC_COLLECTIONS.includes(name))) {
+    stmts.push(
+      DB.prepare(
+        `INSERT INTO cd_meta (key, value) SELECT 'public_rev', ? WHERE ${guard} ON CONFLICT(key) DO UPDATE SET value = excluded.value`,
+      ).bind(next, next),
+    );
+  }
   const results = await DB.batch(stmts);
   if (results[0].meta.changes !== 1) throw new ConflictError();
+}
+
+/** Changes whenever public site content is saved; used as the page-cache version. */
+export async function publicRev(): Promise<string> {
+  await ensureReady();
+  const row = await d1().prepare("SELECT value FROM cd_meta WHERE key = 'public_rev'").first<{ value: string }>();
+  return row?.value || 'initial';
 }
 
 /** A value kept in cd_meta, created on first use (used for the session secret). */
