@@ -1,0 +1,114 @@
+---
+/**
+ * Seasonal offer popup. Opens a few seconds after the page loads, once per visit.
+ * Settings live in src/lib/promo.ts.
+ */
+import { X } from '@lucide/astro';
+import Picture from './ui/Picture.astro';
+import { PROMO, promoActive } from '../lib/promo';
+
+const show = promoActive();
+---
+
+{
+  show && (
+    <dialog
+      id="dialog-promo"
+      class="modal promo-modal"
+      style="--modal-width: 30rem"
+      aria-label="Winter Christmas special offer"
+      data-promo-id={PROMO.id}
+      data-promo-ends={PROMO.endsAt}
+      data-promo-delay={PROMO.delayMs}
+    >
+      <div class="relative">
+        <button type="button" class="icon-btn promo-close absolute right-3 top-3 z-10" data-close-dialog aria-label="Close offer">
+          <X class="size-5" />
+        </button>
+        <Picture name={PROMO.image} alt={PROMO.alt} sizes="(max-width: 520px) 94vw, 480px" width={1254} height={1254} class="block aspect-square w-full" />
+        <div class="flex flex-col gap-2 p-4 sm:flex-row sm:p-5">
+          <button type="button" class="btn btn-glow flex-1" data-open-dialog="consultation" data-message={PROMO.message}>
+            {PROMO.cta}
+          </button>
+          <button type="button" class="btn btn-glass btn-sm sm:min-h-[52px]" data-close-dialog>
+            Maybe later
+          </button>
+        </div>
+      </div>
+    </dialog>
+  )
+}
+
+<style>
+  .promo-modal {
+    overflow: hidden;
+    overflow-y: auto;
+  }
+  .promo-close {
+    background: rgb(2 20 20 / 0.6);
+    border-color: rgb(255 255 255 / 0.2);
+  }
+  /* Short landscape phones: keep the buttons in view. */
+  @media (max-height: 640px) {
+    .promo-modal :global(img) {
+      max-height: 62dvh;
+      object-fit: contain;
+      background: #051c1c;
+    }
+  }
+</style>
+
+<script>
+  const dialog = document.getElementById('dialog-promo') as HTMLDialogElement | null;
+
+  if (dialog) {
+    const id = dialog.dataset.promoId || 'promo';
+    const key = `promo-seen:${id}`;
+    const ends = new Date(dialog.dataset.promoEnds || 0);
+    const delay = Number(dialog.dataset.promoDelay) || 2500;
+    const forced = new URLSearchParams(location.search).get('promo') === '1';
+
+    const seen = () => {
+      try {
+        return sessionStorage.getItem(key) === '1';
+      } catch {
+        return false;
+      }
+    };
+    const markSeen = () => {
+      try {
+        sessionStorage.setItem(key, '1');
+      } catch {
+        /* storage blocked: the popup may show again, which is fine */
+      }
+    };
+
+    // Do not interrupt someone using another dialog or typing in a form.
+    const busy = () =>
+      !!document.querySelector('dialog[open]') ||
+      document.activeElement?.matches('input, textarea, select, [contenteditable="true"]') ||
+      document.getElementById('site-header')?.classList.contains('open');
+
+    const open = async (tries = 0) => {
+      if (busy()) {
+        if (tries < 5) setTimeout(() => open(tries + 1), 4000);
+        return;
+      }
+      // The image is lazy (not loaded with the page); fetch it now and wait briefly for it.
+      const img = dialog.querySelector('img');
+      if (img) {
+        img.loading = 'eager';
+        await Promise.race([img.decode().catch(() => {}), new Promise((r) => setTimeout(r, 2500))]);
+      }
+      if (busy()) return;
+      markSeen();
+      dialog.showModal();
+    };
+
+    if (new Date() < ends && (forced || !seen())) {
+      const start = () => setTimeout(open, delay);
+      if (document.readyState === 'complete') start();
+      else window.addEventListener('load', start, { once: true });
+    }
+  }
+</script>

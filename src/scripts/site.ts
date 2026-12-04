@@ -45,6 +45,9 @@ function openDialog(name: string, trigger?: HTMLElement | null) {
 
   if (name === 'consultation') {
     selectOption($('[data-service-select]', dialog) as HTMLSelectElement, trigger?.dataset.service);
+    // e.g. the offer popup pre-fills the message so the team knows where the lead came from.
+    const message = $('textarea[name="message"]', dialog) as HTMLTextAreaElement | null;
+    if (message && trigger?.dataset.message) message.value = trigger.dataset.message;
   }
   if (name === 'quote') {
     selectOption($('[data-package-select]', dialog) as HTMLSelectElement, trigger?.dataset.package);
