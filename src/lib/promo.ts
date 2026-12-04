@@ -4,7 +4,7 @@
  * - enabled: set to false to switch the popup off.
  * - id: change it for a new campaign so visitors see the new popup.
  * - endsAt: the popup stops showing automatically after this moment (UK time).
- * - delayMs: how long after the page loads the popup appears.
+ * - delayMs: how long after the page appears the popup opens.
  *
  * Visitors see it once per visit (browser tab session). Add ?promo=1 to any URL
  * to show it again for testing.

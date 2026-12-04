@@ -89,26 +89,35 @@ const show = promoActive();
       document.activeElement?.matches('input, textarea, select, [contenteditable="true"]') ||
       document.getElementById('site-header')?.classList.contains('open');
 
+    // The image is not part of the page load; fetch it shortly before the popup opens.
+    const img = dialog.querySelector('img');
+    let imageReady: Promise<unknown> | null = null;
+    const loadImage = () => {
+      if (!img) return Promise.resolve();
+      img.loading = 'eager';
+      imageReady ??= img.decode().catch(() => {});
+      return imageReady;
+    };
+
     const open = async (tries = 0) => {
       if (busy()) {
-        if (tries < 5) setTimeout(() => open(tries + 1), 4000);
+        if (tries < 5) setTimeout(() => open(tries + 1), 3000);
         return;
       }
-      // The image is lazy (not loaded with the page); fetch it now and wait briefly for it.
-      const img = dialog.querySelector('img');
-      if (img) {
-        img.loading = 'eager';
-        await Promise.race([img.decode().catch(() => {}), new Promise((r) => setTimeout(r, 2500))]);
-      }
+      await Promise.race([loadImage(), new Promise((r) => setTimeout(r, 1500))]);
       if (busy()) return;
       markSeen();
       dialog.showModal();
     };
 
     if (new Date() < ends && (forced || !seen())) {
-      const start = () => setTimeout(open, delay);
-      if (document.readyState === 'complete') start();
-      else window.addEventListener('load', start, { once: true });
+      // The timer starts as soon as the page is shown (not after every image has
+      // loaded), so the popup appears ~2.5 s after the visitor sees the page.
+      setTimeout(open, delay);
+      // Start downloading the image once the page has loaded, or 1 s before opening.
+      if (document.readyState === 'complete') loadImage();
+      else window.addEventListener('load', () => loadImage(), { once: true });
+      setTimeout(loadImage, Math.max(0, delay - 1000));
     }
   }
 </script>
