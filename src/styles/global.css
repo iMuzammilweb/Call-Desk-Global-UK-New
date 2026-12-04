@@ -373,12 +373,30 @@ details > summary::-webkit-details-marker { display: none; }
 
 /* Legacy class names still used by the React admin console */
 .gold-button, .orange-cta-button {
-  background: linear-gradient(135deg, #fa5c1a 0%, #ff7b3d 100%);
-  color: #fff;
+  background: #12b39a;
+  color: #022c26;
   font-weight: 600;
-  transition: filter 0.2s ease;
+  transition: background-color 0.2s ease;
 }
-.gold-button:hover, .orange-cta-button:hover { filter: brightness(1.06); }
+.gold-button:hover, .orange-cta-button:hover { background: #5eead4; }
+.gold-button:disabled, .orange-cta-button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+/* Website admin console (/admin): the legacy screens use Tailwind's neutral greys;
+   inside .admin-shell those greys become the site's teal-tinted darks. */
+.admin-shell {
+  --color-neutral-300: #c9d9d7;
+  --color-neutral-400: #9ab2af;
+  --color-neutral-500: #7f9996;
+  --color-neutral-600: #5f7876;
+  --color-neutral-700: #1b4744;
+  --color-neutral-800: #12312f;
+  --color-neutral-900: #072322;
+  --color-neutral-950: #041716;
+  font-family: var(--font-sans);
+}
+.admin-shell :where(h2, h3, h4) { letter-spacing: -0.01em; line-height: 1.2; }
+.admin-shell :where(input, textarea, select)::placeholder { color: #5f7876; }
+.admin-shell :where(input[type="checkbox"], input[type="radio"], input[type="range"]) { accent-color: #12b39a; }
 /* Client portal primary buttons use the site teal */
 .portal-button { background: #12b39a; color: #022c26; font-weight: 600; transition: background-color 0.2s ease; }
 .portal-button:hover { background: #5eead4; }

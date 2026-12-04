@@ -44,6 +44,9 @@ import {
   ExternalLink,
   Share2,
   Navigation,
+  Menu as MenuIcon,
+  ArrowLeft,
+  Loader2,
 } from 'lucide-react';
 import {
   SocialPlatformIcon,
@@ -54,6 +57,9 @@ import {
 } from './SocialIcons';
 import { NavbarManagement } from './NavbarManagement';
 import { adminFetch, getAdminToken, setAdminToken } from '../../lib/adminFetch';
+
+const authInput =
+  'w-full rounded-xl border border-white/10 bg-[#041716] px-4 py-3 text-white outline-none transition placeholder:text-[#5f7876] focus:border-[#12b39a]';
 
 interface AdminPanelProps {
   isOpen: boolean;
@@ -115,6 +121,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     return () => window.removeEventListener('admin:session-expired', onExpired);
   }, []);
   const [password, setPassword] = useState('');
+  const [loginEmail, setLoginEmail] = useState('');
+  const [showLoginPassword, setShowLoginPassword] = useState(false);
+  const [navOpen, setNavOpen] = useState(false);
   const [isAuthLoading, setIsAuthLoading] = useState(false);
   const [authError, setAuthError] = useState('');
 
@@ -244,7 +253,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
       const res = await fetch('/api/admin/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ password }),
+        body: JSON.stringify({ email: loginEmail, password }),
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.success && data.token) {
@@ -666,240 +675,222 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     document.body.removeChild(link);
   };
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/90 backdrop-blur-md">
-      <div className="relative w-full max-w-6xl h-[94vh] rounded-3xl bg-[#0F0F0F] border border-[#FA5C1A]/50 shadow-[0_25px_70px_rgba(0,0,0,0.95)] flex flex-col overflow-hidden text-white">
-        {/* Top Header */}
-        <div className="px-6 py-4 border-b border-neutral-800 flex items-center justify-between bg-[#141414]">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#FA5C1A]/20 border border-[#FA5C1A]/40 flex items-center justify-center text-[#FA5C1A]">
-              <ShieldCheck className="w-6 h-6" />
-            </div>
-            <div>
-              <div className="text-xs uppercase font-bold tracking-widest text-[#FA5C1A]">
-                CALLING DESK GLOBAL OPERATIONS
-              </div>
-              <h2 className="text-lg font-black uppercase text-white font-display">
-                CENTRAL ADMIN CONTROL CONSOLE
-              </h2>
-            </div>
-          </div>
+  const NAV: { id: typeof activeTab; label: string; hint: string; icon: typeof Inbox; count?: number }[] = [
+    { id: 'overview', label: 'Overview & Leads', hint: 'Enquiries, demo bookings, referrals and messages', icon: Inbox },
+    { id: 'navbar', label: 'Navbar Management', hint: 'Header menu, links and buttons', icon: Navigation },
+    { id: 'content', label: 'Website Content', hint: 'Headings, section copy and contact details', icon: FileText },
+    { id: 'packages', label: 'Packages', hint: 'Pricing plans shown on the website', icon: Package },
+    { id: 'services', label: 'Services', hint: 'Services and their descriptions', icon: Layers },
+    { id: 'industries', label: 'Industries', hint: 'Industries you work with', icon: Building },
+    { id: 'brands', label: 'Client Branding', hint: 'Client names and logos', icon: Users, count: localBrands.length },
+    { id: 'socials', label: 'Social Media Links', hint: 'Social icons in the header and footer', icon: Share2 },
+    { id: 'security', label: 'Admin Password', hint: 'Sign-in password and admin email', icon: Key },
+  ];
+  const activeNav = NAV.find((n) => n.id === activeTab) || NAV[0];
+  const openTab = (id: typeof activeTab) => {
+    setActiveTab(id);
+    setNavOpen(false);
+    window.scrollTo({ top: 0 });
+  };
 
-          <div className="flex items-center gap-3">
-            {saveStatus && (
-              <div className="px-3.5 py-1.5 rounded-full bg-emerald-950/80 border border-emerald-500/50 text-xs font-semibold text-emerald-300 flex items-center gap-2 animate-in fade-in">
-                <Check className="w-3.5 h-3.5 text-emerald-400" />
-                <span>{saveStatus}</span>
+  /* ---------------- Sign in ---------------- */
+  if (!isAuthenticated) {
+    return (
+      <div className="admin-shell relative grid min-h-dvh place-items-center overflow-hidden px-5 py-12">
+        <div aria-hidden="true" className="pointer-events-none absolute -left-40 -top-40 size-[560px] rounded-full bg-[#12b39a]/20 blur-[140px]" />
+        <div aria-hidden="true" className="pointer-events-none absolute -bottom-40 -right-40 size-[480px] rounded-full bg-[#65a30d]/15 blur-[140px]" />
+        <div className="relative w-full max-w-md">
+          <button type="button" onClick={onClose} className="mb-8 inline-flex items-center gap-2 text-sm text-[#9ab2af] hover:text-white">
+            <ArrowLeft className="size-4" /> Back to website
+          </button>
+          <div className="rounded-[28px] border border-white/10 bg-white/[0.04] p-8 shadow-2xl backdrop-blur-xl sm:p-10">
+            <span className="grid size-12 place-items-center rounded-2xl bg-[#12b39a]/15 text-[#5eead4]">
+              <ShieldCheck className="size-5" />
+            </span>
+            <h1 className="mt-6 text-3xl font-semibold tracking-tight text-white">Website Admin</h1>
+            <p className="mt-2 text-[#9ab2af]">Sign in to manage packages, services, clients and website content.</p>
+
+            {authError && (
+              <div role="alert" className="mt-6 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-200">
+                {authError}
               </div>
             )}
 
-            {isAuthenticated && onRefreshData && (
-              <button
-                onClick={async () => {
-                  await onRefreshData();
-                  triggerFeedback('Data reloaded from database!');
-                }}
-                className="p-2 rounded-full text-neutral-400 hover:text-white bg-[#1A1A1A] border border-neutral-800 hover:border-neutral-700 transition-colors"
-                title="Reload Data"
-              >
-                <RefreshCw className="w-4 h-4" />
-              </button>
-            )}
-
-            <button
-              type="button"
-              onClick={onClose}
-              className="w-11 h-11 rounded-full text-neutral-400 hover:text-white bg-[#1A1A1A] border border-neutral-800 hover:border-neutral-700 flex items-center justify-center transition-colors cursor-pointer"
-              aria-label="Close admin console"
-            >
-              <X className="w-5 h-5" />
-            </button>
-          </div>
-        </div>
-
-        {/* Authentication Gate */}
-        {!isAuthenticated ? (
-          <div className="flex-1 flex items-center justify-center p-4 sm:p-6 bg-[#0A0A0A] overflow-y-auto">
-            <div className="w-full max-w-md p-6 sm:p-8 rounded-3xl bg-[#141414] border border-[#FA5C1A]/30 shadow-2xl text-center space-y-6">
-              <div className="w-16 h-16 mx-auto rounded-2xl bg-[#FA5C1A]/10 border border-[#FA5C1A]/30 flex items-center justify-center text-[#FA5C1A]">
-                <Lock className="w-8 h-8" />
-              </div>
-
+            <form onSubmit={handleLogin} className="mt-8 space-y-5">
               <div>
-                <h3 className="text-xl font-bold uppercase text-white font-display">
-                  ADMIN AUTHENTICATION REQUIRED
-                </h3>
-                <p className="text-xs sm:text-sm text-neutral-400 mt-1">
-                  Sign in with the admin password to manage packages, services, clients and website content.
-                </p>
+                <label htmlFor="admin-email" className="mb-2 block text-sm font-medium text-[#c9d9d7]">
+                  Email address
+                </label>
+                <input
+                  id="admin-email"
+                  type="email"
+                  autoComplete="username"
+                  required
+                  value={loginEmail}
+                  onChange={(e) => setLoginEmail(e.target.value)}
+                  className={authInput}
+                />
               </div>
-
-              {authError && (
-                <div className="p-3 rounded-xl bg-red-950/60 border border-red-500/40 text-xs sm:text-sm text-red-200">
-                  {authError}
-                </div>
-              )}
-
-              <form onSubmit={handleLogin} className="space-y-4">
-                <div>
+              <div>
+                <label htmlFor="admin-password" className="mb-2 block text-sm font-medium text-[#c9d9d7]">
+                  Password
+                </label>
+                <div className="relative">
                   <input
-                    type="password"
+                    id="admin-password"
+                    type={showLoginPassword ? 'text' : 'password'}
                     autoComplete="current-password"
                     required
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Admin Password"
-                    aria-label="Admin password"
-                    className="w-full min-h-[46px] px-4 py-3 rounded-xl bg-[#1C1C1C] border border-neutral-800 focus:border-[#FA5C1A] text-white text-base focus:outline-none"
+                    className={`${authInput} pr-12`}
                   />
+                  <button
+                    type="button"
+                    onClick={() => setShowLoginPassword((s) => !s)}
+                    className="absolute inset-y-0 right-0 grid w-12 place-items-center text-[#9ab2af] hover:text-white"
+                    aria-label={showLoginPassword ? 'Hide password' : 'Show password'}
+                  >
+                    {showLoginPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                  </button>
                 </div>
-
-                <button
-                  type="submit"
-                  disabled={isAuthLoading}
-                  className="w-full min-h-[48px] gold-button py-3.5 rounded-xl text-xs sm:text-sm font-bold uppercase tracking-widest cursor-pointer shadow-lg disabled:opacity-50"
-                >
-                  {isAuthLoading ? 'VERIFYING...' : 'UNLOCK ADMIN PORTAL'}
-                </button>
-              </form>
-
-              <div className="text-[11px] text-neutral-500">
-                Authorized for Calling Desk Global Operations Personnel Only
               </div>
-            </div>
+              <button
+                type="submit"
+                disabled={isAuthLoading || !loginEmail || !password}
+                className="portal-button inline-flex w-full items-center justify-center gap-2 rounded-full py-3.5 text-base"
+              >
+                {isAuthLoading && <Loader2 className="size-4 animate-spin" />} Sign in
+              </button>
+            </form>
+            <p className="mt-6 text-center text-sm text-[#9ab2af]">
+              Looking for your orders?{' '}
+              <a href="/portal" className="font-medium text-[#5eead4] hover:underline">
+                Go to the Client Portal
+              </a>
+            </p>
           </div>
-        ) : (
-          /* Authenticated Dashboard Body */
-          <div className="flex-1 flex flex-col md:flex-row overflow-hidden">
-            {/* Sidebar Navigation */}
-            <div className="w-full md:w-64 border-b md:border-b-0 md:border-r border-neutral-800 bg-[#111111] p-4 flex flex-row md:flex-col justify-between overflow-x-auto md:overflow-y-auto shrink-0">
-              <div className="space-y-1 w-full flex md:block gap-2">
-                <button
-                  onClick={() => setActiveTab('overview')}
-                  className={`w-full px-4 py-3 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center gap-3 transition-colors ${
-                    activeTab === 'overview'
-                      ? 'gold-button shadow-md'
-                      : 'text-neutral-400 hover:text-white hover:bg-[#1A1A1A]'
-                  }`}
-                >
-                  <Inbox className="w-4 h-4 shrink-0" />
-                  <span>Overview & Leads</span>
-                </button>
+        </div>
+      </div>
+    );
+  }
 
-                <button
-                  id="admin-tab-navbar"
-                  onClick={() => setActiveTab('navbar')}
-                  className={`w-full px-4 py-3 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center gap-3 transition-colors cursor-pointer ${
-                    activeTab === 'navbar'
-                      ? 'gold-button shadow-md'
-                      : 'text-neutral-400 hover:text-white hover:bg-[#1A1A1A]'
+  /* ---------------- Console ---------------- */
+  return (
+    <div className="admin-shell flex min-h-dvh">
+      <aside
+        className={`fixed inset-y-0 left-0 z-40 flex w-72 flex-col border-r border-white/10 bg-[#071a1a] transition-transform duration-300 lg:translate-x-0 ${
+          navOpen ? 'translate-x-0' : '-translate-x-full'
+        }`}
+      >
+        <div className="flex h-20 shrink-0 items-center justify-between px-6">
+          <a href="/" className="font-semibold tracking-tight text-white">
+            callingdesk <span className="text-[#5eead4]">global</span>
+          </a>
+          <button type="button" className="rounded-lg p-2 text-[#9ab2af] hover:bg-white/5 lg:hidden" onClick={() => setNavOpen(false)} aria-label="Close menu">
+            <X className="size-5" />
+          </button>
+        </div>
+        <div className="mx-4 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#5eead4]">Website admin</p>
+          <p className="mt-1 truncate font-semibold text-white">Super Admin</p>
+          <p className="truncate text-sm text-[#9ab2af]">{adminEmail}</p>
+        </div>
+        <nav className="mt-6 flex-1 space-y-1 overflow-y-auto px-3" aria-label="Admin">
+          {NAV.map((n) => (
+            <button
+              key={n.id}
+              type="button"
+              onClick={() => openTab(n.id)}
+              aria-current={activeTab === n.id ? 'page' : undefined}
+              className={`flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-medium transition ${
+                activeTab === n.id ? 'bg-[#12b39a] text-[#022c26]' : 'text-[#c9d9d7] hover:bg-white/5 hover:text-white'
+              }`}
+            >
+              <n.icon className="size-[18px] shrink-0" />
+              <span className="flex-1">{n.label}</span>
+              {n.count !== undefined && (
+                <span
+                  className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
+                    activeTab === n.id ? 'bg-[#022c26]/15 text-[#022c26]' : 'bg-white/5 text-[#9ab2af]'
                   }`}
                 >
-                  <Navigation className="w-4 h-4 shrink-0 text-[#FA5C1A]" />
-                  <span>Navbar Management</span>
-                </button>
+                  {n.count}
+                </span>
+              )}
+            </button>
+          ))}
+        </nav>
+        <div className="space-y-1 border-t border-white/10 p-3">
+          <a href="/portal" className="flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm text-[#c9d9d7] hover:bg-white/5 hover:text-white">
+            <Settings className="size-[18px]" /> Client portal
+          </a>
+          <button type="button" onClick={onClose} className="flex w-full items-center gap-3 rounded-xl px-4 py-2.5 text-left text-sm text-[#c9d9d7] hover:bg-white/5 hover:text-white">
+            <ArrowLeft className="size-[18px]" /> Back to website
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setAdminToken(null);
+              setIsAuthenticated(false);
+              setNavOpen(false);
+            }}
+            className="flex w-full items-center gap-3 rounded-xl px-4 py-2.5 text-left text-sm text-[#fca5a5] hover:bg-red-500/10"
+          >
+            <LogOut className="size-[18px]" /> Sign out
+          </button>
+        </div>
+      </aside>
+      {navOpen && <button type="button" aria-label="Close menu" className="fixed inset-0 z-30 bg-black/60 lg:hidden" onClick={() => setNavOpen(false)} />}
 
-                <button
-                  onClick={() => setActiveTab('content')}
-                  className={`w-full px-4 py-3 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center gap-3 transition-colors ${
-                    activeTab === 'content'
-                      ? 'gold-button shadow-md'
-                      : 'text-neutral-400 hover:text-white hover:bg-[#1A1A1A]'
-                  }`}
-                >
-                  <FileText className="w-4 h-4 shrink-0" />
-                  <span>All Details & Content</span>
-                </button>
-
-                <button
-                  onClick={() => setActiveTab('packages')}
-                  className={`w-full px-4 py-3 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center gap-3 transition-colors ${
-                    activeTab === 'packages'
-                      ? 'gold-button shadow-md'
-                      : 'text-neutral-400 hover:text-white hover:bg-[#1A1A1A]'
-                  }`}
-                >
-                  <Package className="w-4 h-4 shrink-0" />
-                  <span>Packages CRUD</span>
-                </button>
-
-                <button
-                  onClick={() => setActiveTab('services')}
-                  className={`w-full px-4 py-3 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center gap-3 transition-colors ${
-                    activeTab === 'services'
-                      ? 'gold-button shadow-md'
-                      : 'text-neutral-400 hover:text-white hover:bg-[#1A1A1A]'
-                  }`}
-                >
-                  <Layers className="w-4 h-4 shrink-0" />
-                  <span>Services CRUD</span>
-                </button>
-
-                <button
-                  onClick={() => setActiveTab('industries')}
-                  className={`w-full px-4 py-3 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center gap-3 transition-colors ${
-                    activeTab === 'industries'
-                      ? 'gold-button shadow-md'
-                      : 'text-neutral-400 hover:text-white hover:bg-[#1A1A1A]'
-                  }`}
-                >
-                  <Building className="w-4 h-4 shrink-0" />
-                  <span>Industries</span>
-                </button>
-
-                <button
-                  onClick={() => setActiveTab('brands')}
-                  className={`w-full px-4 py-3 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center gap-3 transition-colors ${
-                    activeTab === 'brands'
-                      ? 'gold-button shadow-md'
-                      : 'text-neutral-400 hover:text-white hover:bg-[#1A1A1A]'
-                  }`}
-                >
-                  <Users className="w-4 h-4 shrink-0" />
-                  <span>Client Branding ({localBrands.length})</span>
-                </button>
-
-                <button
-                  onClick={() => setActiveTab('socials')}
-                  className={`w-full px-4 py-3 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center gap-3 transition-colors ${
-                    activeTab === 'socials'
-                      ? 'gold-button shadow-md'
-                      : 'text-neutral-400 hover:text-white hover:bg-[#1A1A1A]'
-                  }`}
-                >
-                  <Share2 className="w-4 h-4 shrink-0" />
-                  <span>Social Media Links</span>
-                </button>
-
-                <button
-                  onClick={() => setActiveTab('security')}
-                  className={`w-full px-4 py-3 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center gap-3 transition-colors ${
-                    activeTab === 'security'
-                      ? 'gold-button shadow-md'
-                      : 'text-neutral-400 hover:text-white hover:bg-[#1A1A1A]'
-                  }`}
-                >
-                  <Key className="w-4 h-4 shrink-0" />
-                  <span>Admin Password</span>
-                </button>
+      <div className="min-w-0 flex-1 lg:pl-72">
+        <header className="sticky top-0 z-20 flex h-20 items-center gap-3 border-b border-white/10 bg-[#051c1c]/85 px-5 backdrop-blur-xl sm:gap-4 sm:px-8">
+          <button type="button" className="rounded-lg p-2 text-[#c9d9d7] hover:bg-white/5 lg:hidden" onClick={() => setNavOpen(true)} aria-label="Open menu">
+            <MenuIcon className="size-5" />
+          </button>
+          <div className="min-w-0">
+            <h1 className="truncate text-lg font-semibold text-white sm:text-xl">{activeNav.label}</h1>
+            <p className="hidden truncate text-sm text-[#9ab2af] sm:block">{activeNav.hint}</p>
+          </div>
+          <div className="ml-auto flex items-center gap-2">
+            {saveStatus && (
+              <div role="status" className="hidden items-center gap-2 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-3.5 py-1.5 text-xs font-semibold text-emerald-300 md:flex">
+                <Check className="size-3.5" />
+                <span className="max-w-[260px] truncate">{saveStatus}</span>
               </div>
-
-              <div className="pt-4 border-t border-neutral-800 hidden md:block">
-                <button
-                  onClick={() => {
-                    setAdminToken(null);
-                    setIsAuthenticated(false);
-                  }}
-                  className="w-full px-4 py-2.5 rounded-xl text-xs font-semibold text-neutral-400 hover:text-red-400 hover:bg-[#1A1A1A] flex items-center gap-2 cursor-pointer"
-                >
-                  <LogOut className="w-4 h-4" />
-                  <span>Lock Console</span>
-                </button>
-              </div>
-            </div>
-
-            {/* Main Content Area */}
-            <div className="flex-1 bg-[#0A0A0A] p-6 overflow-y-auto">
+            )}
+            {onRefreshData && (
+              <button
+                type="button"
+                onClick={async () => {
+                  await onRefreshData();
+                  triggerFeedback('Data reloaded from database!');
+                }}
+                className="grid size-10 place-items-center rounded-full border border-white/10 text-[#c9d9d7] transition hover:border-white/25 hover:text-white"
+                title="Reload data"
+                aria-label="Reload data"
+              >
+                <RefreshCw className="size-4" />
+              </button>
+            )}
+            <a
+              href="/"
+              target="_blank"
+              rel="noopener"
+              className="hidden items-center gap-2 rounded-full border border-white/15 px-4 py-2 text-sm font-medium text-[#c9d9d7] transition hover:border-white/30 hover:text-white sm:inline-flex"
+            >
+              View website <ExternalLink className="size-3.5" />
+            </a>
+          </div>
+        </header>
+        {saveStatus && (
+          <div role="status" className="fixed inset-x-4 bottom-4 z-50 flex items-center gap-2 rounded-2xl border border-emerald-500/40 bg-[#072322] px-4 py-3 text-sm font-semibold text-emerald-300 shadow-2xl md:hidden">
+            <Check className="size-4 shrink-0" />
+            <span>{saveStatus}</span>
+          </div>
+        )}
+        <main className="mx-auto max-w-[1200px] p-5 sm:p-8">
+          <div>
               {/* ============================================================ */}
               {/* TAB: NAVBAR & HEADER MANAGEMENT */}
               {/* ============================================================ */}
@@ -912,7 +903,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   />
                 ) : (
                   <div className="p-16 text-center text-neutral-400">
-                    <RefreshCw className="w-8 h-8 animate-spin mx-auto text-[#FA5C1A] mb-3" />
+                    <RefreshCw className="w-8 h-8 animate-spin mx-auto text-[#5eead4] mb-3" />
                     <p className="text-sm font-semibold">Loading Navigation Configuration...</p>
                   </div>
                 )
@@ -925,7 +916,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 <div className="space-y-8">
                   {/* Top Stats */}
                   <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                    <div className="p-5 rounded-2xl bg-[#141414] border border-neutral-800">
+                    <div className="p-5 rounded-2xl bg-[#072322] border border-neutral-800">
                       <div className="text-xs text-neutral-400 uppercase font-semibold">
                         Package Enquiries
                       </div>
@@ -934,7 +925,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       </div>
                     </div>
 
-                    <div className="p-5 rounded-2xl bg-[#141414] border border-neutral-800">
+                    <div className="p-5 rounded-2xl bg-[#072322] border border-neutral-800">
                       <div className="text-xs text-neutral-400 uppercase font-semibold">
                         Demo Requests
                       </div>
@@ -943,7 +934,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       </div>
                     </div>
 
-                    <div className="p-5 rounded-2xl bg-[#141414] border border-neutral-800">
+                    <div className="p-5 rounded-2xl bg-[#072322] border border-neutral-800">
                       <div className="text-xs text-neutral-400 uppercase font-semibold">
                         Partner Referrals
                       </div>
@@ -952,7 +943,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       </div>
                     </div>
 
-                    <div className="p-5 rounded-2xl bg-[#141414] border border-neutral-800">
+                    <div className="p-5 rounded-2xl bg-[#072322] border border-neutral-800">
                       <div className="text-xs text-neutral-400 uppercase font-semibold">
                         Contact Inquiries
                       </div>
@@ -963,9 +954,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   </div>
 
                   {/* Actions & Export */}
-                  <div className="flex flex-wrap items-center justify-between gap-4 p-4 rounded-2xl bg-[#141414] border border-neutral-800">
+                  <div className="flex flex-wrap items-center justify-between gap-4 p-4 rounded-2xl bg-[#072322] border border-neutral-800">
                     <div className="flex items-center gap-2 text-xs text-neutral-300">
-                      <Download className="w-4 h-4 text-[#FA5C1A]" />
+                      <Download className="w-4 h-4 text-[#5eead4]" />
                       <span>Export all customer leads to Excel / CSV format:</span>
                     </div>
                     <button
@@ -979,13 +970,13 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
                   {/* Recent Demo Requests */}
                   <div className="space-y-3">
-                    <h3 className="text-sm font-bold uppercase text-[#FA5C1A] tracking-wider">
+                    <h3 className="text-sm font-bold uppercase text-[#5eead4] tracking-wider">
                       Recent Executive Demo Bookings ({demoBookings.length})
                     </h3>
-                    <div className="rounded-2xl border border-neutral-800 overflow-hidden bg-[#121212]">
+                    <div className="rounded-2xl border border-neutral-800 overflow-hidden bg-[#061e1e]">
                       <div className="overflow-x-auto">
                         <table className="w-full text-left text-xs">
-                          <thead className="bg-[#181818] text-neutral-400 uppercase font-semibold border-b border-neutral-800">
+                          <thead className="bg-[#092726] text-neutral-400 uppercase font-semibold border-b border-neutral-800">
                             <tr>
                               <th className="p-3.5">Executive</th>
                               <th className="p-3.5">Company</th>
@@ -1004,7 +995,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                               </tr>
                             ) : (
                               demoBookings.map((b) => (
-                                <tr key={b.id} className="hover:bg-[#161616]">
+                                <tr key={b.id} className="hover:bg-[#082524]">
                                   <td className="p-3.5 font-bold text-white">{b.fullName}</td>
                                   <td className="p-3.5 text-neutral-300">{b.companyName}</td>
                                   <td className="p-3.5 text-neutral-300">
@@ -1017,7 +1008,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                                       {b.preferredTime}
                                     </div>
                                   </td>
-                                  <td className="p-3.5 text-[#FA5C1A] font-medium">
+                                  <td className="p-3.5 text-[#5eead4] font-medium">
                                     {b.serviceRequired}
                                   </td>
                                   <td className="p-3.5">
@@ -1026,7 +1017,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                                       onChange={(e) =>
                                         onUpdateLeadStatus('demo_request', b.id, e.target.value)
                                       }
-                                      className="px-2.5 py-1 rounded-lg bg-[#1F1F1F] border border-neutral-700 text-xs text-white focus:outline-none"
+                                      className="px-2.5 py-1 rounded-lg bg-[#0c2e2d] border border-neutral-700 text-xs text-white focus:outline-none"
                                     >
                                       <option value="New">New</option>
                                       <option value="Contacted">Contacted</option>
@@ -1045,13 +1036,13 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
                   {/* Recent Package Enquiries */}
                   <div className="space-y-3">
-                    <h3 className="text-sm font-bold uppercase text-[#FA5C1A] tracking-wider">
+                    <h3 className="text-sm font-bold uppercase text-[#5eead4] tracking-wider">
                       Recent Package Inquiries ({packageEnquiries.length})
                     </h3>
-                    <div className="rounded-2xl border border-neutral-800 overflow-hidden bg-[#121212]">
+                    <div className="rounded-2xl border border-neutral-800 overflow-hidden bg-[#061e1e]">
                       <div className="overflow-x-auto">
                         <table className="w-full text-left text-xs">
-                          <thead className="bg-[#181818] text-neutral-400 uppercase font-semibold border-b border-neutral-800">
+                          <thead className="bg-[#092726] text-neutral-400 uppercase font-semibold border-b border-neutral-800">
                             <tr>
                               <th className="p-3.5">Name</th>
                               <th className="p-3.5">Company</th>
@@ -1070,7 +1061,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                               </tr>
                             ) : (
                               packageEnquiries.map((p) => (
-                                <tr key={p.id} className="hover:bg-[#161616]">
+                                <tr key={p.id} className="hover:bg-[#082524]">
                                   <td className="p-3.5 font-bold text-white">{p.fullName}</td>
                                   <td className="p-3.5 text-neutral-300">
                                     {p.companyName || 'Private'}
@@ -1079,7 +1070,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                                     <div>{p.email}</div>
                                     <div className="text-neutral-500 text-[11px]">{p.phone}</div>
                                   </td>
-                                  <td className="p-3.5 text-[#FA5C1A] font-semibold">
+                                  <td className="p-3.5 text-[#5eead4] font-semibold">
                                     {p.selectedPackage}
                                   </td>
                                   <td className="p-3.5 text-neutral-400">
@@ -1091,7 +1082,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                                       onChange={(e) =>
                                         onUpdateLeadStatus('package_enquiry', p.id, e.target.value)
                                       }
-                                      className="px-2.5 py-1 rounded-lg bg-[#1F1F1F] border border-neutral-700 text-xs text-white focus:outline-none"
+                                      className="px-2.5 py-1 rounded-lg bg-[#0c2e2d] border border-neutral-700 text-xs text-white focus:outline-none"
                                     >
                                       <option value="New">New</option>
                                       <option value="Quoted">Quoted</option>
@@ -1133,13 +1124,13 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   </div>
 
                   {/* Content Sub-Navigation Bar */}
-                  <div className="flex flex-wrap items-center gap-2 p-1.5 rounded-2xl bg-[#141414] border border-neutral-800">
+                  <div className="flex flex-wrap items-center gap-2 p-1.5 rounded-2xl bg-[#072322] border border-neutral-800">
                     <button
                       onClick={() => setContentSubTab('hero')}
                       className={`px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer ${
                         contentSubTab === 'hero'
-                          ? 'bg-[#FA5C1A] text-white shadow'
-                          : 'text-neutral-400 hover:text-white hover:bg-[#1F1F1F]'
+                          ? 'bg-[#12b39a] text-[#022c26] shadow'
+                          : 'text-neutral-400 hover:text-white hover:bg-[#0c2e2d]'
                       }`}
                     >
                       1. Hero Section
@@ -1148,8 +1139,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       onClick={() => setContentSubTab('challenges')}
                       className={`px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer ${
                         contentSubTab === 'challenges'
-                          ? 'bg-[#FA5C1A] text-white shadow'
-                          : 'text-neutral-400 hover:text-white hover:bg-[#1F1F1F]'
+                          ? 'bg-[#12b39a] text-[#022c26] shadow'
+                          : 'text-neutral-400 hover:text-white hover:bg-[#0c2e2d]'
                       }`}
                     >
                       2. Challenges
@@ -1158,8 +1149,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       onClick={() => setContentSubTab('solution')}
                       className={`px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer ${
                         contentSubTab === 'solution'
-                          ? 'bg-[#FA5C1A] text-white shadow'
-                          : 'text-neutral-400 hover:text-white hover:bg-[#1F1F1F]'
+                          ? 'bg-[#12b39a] text-[#022c26] shadow'
+                          : 'text-neutral-400 hover:text-white hover:bg-[#0c2e2d]'
                       }`}
                     >
                       3. Solution
@@ -1168,8 +1159,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       onClick={() => setContentSubTab('whyUs')}
                       className={`px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer ${
                         contentSubTab === 'whyUs'
-                          ? 'bg-[#FA5C1A] text-white shadow'
-                          : 'text-neutral-400 hover:text-white hover:bg-[#1F1F1F]'
+                          ? 'bg-[#12b39a] text-[#022c26] shadow'
+                          : 'text-neutral-400 hover:text-white hover:bg-[#0c2e2d]'
                       }`}
                     >
                       4. Why Choose Us
@@ -1178,8 +1169,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       onClick={() => setContentSubTab('howItWorks')}
                       className={`px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer ${
                         contentSubTab === 'howItWorks'
-                          ? 'bg-[#FA5C1A] text-white shadow'
-                          : 'text-neutral-400 hover:text-white hover:bg-[#1F1F1F]'
+                          ? 'bg-[#12b39a] text-[#022c26] shadow'
+                          : 'text-neutral-400 hover:text-white hover:bg-[#0c2e2d]'
                       }`}
                     >
                       5. How It Works
@@ -1188,8 +1179,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       onClick={() => setContentSubTab('contact')}
                       className={`px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer ${
                         contentSubTab === 'contact'
-                          ? 'bg-[#FA5C1A] text-white shadow'
-                          : 'text-neutral-400 hover:text-white hover:bg-[#1F1F1F]'
+                          ? 'bg-[#12b39a] text-[#022c26] shadow'
+                          : 'text-neutral-400 hover:text-white hover:bg-[#0c2e2d]'
                       }`}
                     >
                       6. Office & Contact
@@ -1198,9 +1189,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
                   {/* SubTab 1: HERO */}
                   {contentSubTab === 'hero' && (
-                    <div className="p-6 rounded-3xl bg-[#141414] border border-neutral-800 space-y-5">
+                    <div className="p-6 rounded-3xl bg-[#072322] border border-neutral-800 space-y-5">
                       <div className="flex items-center justify-between border-b border-neutral-800 pb-3">
-                        <h4 className="text-xs uppercase font-bold text-[#FA5C1A] tracking-wider">
+                        <h4 className="text-xs uppercase font-bold text-[#5eead4] tracking-wider">
                           Hero Section Headline & CTAs
                         </h4>
                         <span className="text-[11px] text-neutral-400">Main landing banner</span>
@@ -1220,7 +1211,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                                 hero: { ...localContent.hero, mainHeading: e.target.value },
                               })
                             }
-                            className="w-full px-4 py-2.5 rounded-xl bg-[#1C1C1C] border border-neutral-700 text-sm text-white focus:outline-none focus:border-[#FA5C1A]"
+                            className="w-full px-4 py-2.5 rounded-xl bg-[#0b2b2a] border border-neutral-700 text-sm text-white focus:outline-none focus:border-[#12b39a]"
                           />
                         </div>
 
@@ -1237,7 +1228,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                                 hero: { ...localContent.hero, supportingHeading: e.target.value },
                               })
                             }
-                            className="w-full px-4 py-2.5 rounded-xl bg-[#1C1C1C] border border-neutral-700 text-sm text-white focus:outline-none focus:border-[#FA5C1A]"
+                            className="w-full px-4 py-2.5 rounded-xl bg-[#0b2b2a] border border-neutral-700 text-sm text-white focus:outline-none focus:border-[#12b39a]"
                           />
                         </div>
 
@@ -1254,7 +1245,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                                 hero: { ...localContent.hero, description: e.target.value },
                               })
                             }
-                            className="w-full px-4 py-2.5 rounded-xl bg-[#1C1C1C] border border-neutral-700 text-sm text-white focus:outline-none focus:border-[#FA5C1A]"
+                            className="w-full px-4 py-2.5 rounded-xl bg-[#0b2b2a] border border-neutral-700 text-sm text-white focus:outline-none focus:border-[#12b39a]"
                           />
                         </div>
 
@@ -1272,7 +1263,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                                   hero: { ...localContent.hero, primaryCtaText: e.target.value },
                                 })
                               }
-                              className="w-full px-4 py-2 rounded-xl bg-[#1C1C1C] border border-neutral-700 text-xs text-white"
+                              className="w-full px-4 py-2 rounded-xl bg-[#0b2b2a] border border-neutral-700 text-xs text-white"
                             />
                           </div>
 
@@ -1289,7 +1280,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                                   hero: { ...localContent.hero, secondaryCtaText: e.target.value },
                                 })
                               }
-                              className="w-full px-4 py-2 rounded-xl bg-[#1C1C1C] border border-neutral-700 text-xs text-white"
+                              className="w-full px-4 py-2 rounded-xl bg-[#0b2b2a] border border-neutral-700 text-xs text-white"
                             />
                           </div>
                         </div>
@@ -1299,10 +1290,10 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
                   {/* SubTab 2: CHALLENGES */}
                   {contentSubTab === 'challenges' && (
-                    <div className="p-6 rounded-3xl bg-[#141414] border border-neutral-800 space-y-5">
+                    <div className="p-6 rounded-3xl bg-[#072322] border border-neutral-800 space-y-5">
                       <div className="flex items-center justify-between border-b border-neutral-800 pb-3">
                         <div>
-                          <h4 className="text-xs uppercase font-bold text-[#FA5C1A] tracking-wider">
+                          <h4 className="text-xs uppercase font-bold text-[#5eead4] tracking-wider">
                             Challenges We Solve Section
                           </h4>
                           <p className="text-[11px] text-neutral-400">
@@ -1325,9 +1316,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                               challenges: { ...localContent.challenges, items: newItems },
                             });
                           }}
-                          className="px-3.5 py-1.5 rounded-xl text-xs font-bold text-white bg-[#222222] hover:bg-[#2A2A2A] border border-neutral-700 flex items-center gap-1.5 cursor-pointer"
+                          className="px-3.5 py-1.5 rounded-xl text-xs font-bold text-white bg-[#0e3230] hover:bg-[#123a38] border border-neutral-700 flex items-center gap-1.5 cursor-pointer"
                         >
-                          <Plus className="w-3.5 h-3.5 text-[#FA5C1A]" />
+                          <Plus className="w-3.5 h-3.5 text-[#5eead4]" />
                           <span>Add Challenge</span>
                         </button>
                       </div>
@@ -1346,7 +1337,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                                 challenges: { ...localContent.challenges, heading: e.target.value },
                               })
                             }
-                            className="w-full px-4 py-2 rounded-xl bg-[#1C1C1C] border border-neutral-700 text-sm text-white"
+                            className="w-full px-4 py-2 rounded-xl bg-[#0b2b2a] border border-neutral-700 text-sm text-white"
                           />
                         </div>
                         <div>
@@ -1362,7 +1353,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                                 challenges: { ...localContent.challenges, ctaText: e.target.value },
                               })
                             }
-                            className="w-full px-4 py-2 rounded-xl bg-[#1C1C1C] border border-neutral-700 text-sm text-white"
+                            className="w-full px-4 py-2 rounded-xl bg-[#0b2b2a] border border-neutral-700 text-sm text-white"
                           />
                         </div>
                       </div>
@@ -1375,9 +1366,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                           {localContent.challenges.items.map((item, idx) => (
                             <div
                               key={item.id || idx}
-                              className="flex items-center gap-3 p-3 rounded-xl bg-[#1A1A1A] border border-neutral-800"
+                              className="flex items-center gap-3 p-3 rounded-xl bg-[#0a2928] border border-neutral-800"
                             >
-                              <span className="text-xs font-bold text-[#FA5C1A] w-6">
+                              <span className="text-xs font-bold text-[#5eead4] w-6">
                                 0{idx + 1}
                               </span>
                               <input
@@ -1391,7 +1382,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                                     challenges: { ...localContent.challenges, items: updated },
                                   });
                                 }}
-                                className="flex-1 px-3 py-1.5 rounded-lg bg-[#242424] border border-neutral-700 text-xs text-white"
+                                className="flex-1 px-3 py-1.5 rounded-lg bg-[#0f3432] border border-neutral-700 text-xs text-white"
                               />
                               <button
                                 type="button"
@@ -1404,7 +1395,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                                     challenges: { ...localContent.challenges, items: filtered },
                                   });
                                 }}
-                                className="p-2 rounded-lg text-neutral-500 hover:text-red-400 hover:bg-[#2A2A2A] cursor-pointer"
+                                className="p-2 rounded-lg text-neutral-500 hover:text-red-400 hover:bg-[#123a38] cursor-pointer"
                                 title="Delete Challenge"
                               >
                                 <Trash2 className="w-4 h-4" />
@@ -1418,9 +1409,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
                   {/* SubTab 3: SOLUTION */}
                   {contentSubTab === 'solution' && (
-                    <div className="p-6 rounded-3xl bg-[#141414] border border-neutral-800 space-y-5">
+                    <div className="p-6 rounded-3xl bg-[#072322] border border-neutral-800 space-y-5">
                       <div className="flex items-center justify-between border-b border-neutral-800 pb-3">
-                        <h4 className="text-xs uppercase font-bold text-[#FA5C1A] tracking-wider">
+                        <h4 className="text-xs uppercase font-bold text-[#5eead4] tracking-wider">
                           Solution Section Details
                         </h4>
                         <button
@@ -1435,9 +1426,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                               solution: { ...localContent.solution, benefits: newBenefits },
                             });
                           }}
-                          className="px-3.5 py-1.5 rounded-xl text-xs font-bold text-white bg-[#222222] hover:bg-[#2A2A2A] border border-neutral-700 flex items-center gap-1.5 cursor-pointer"
+                          className="px-3.5 py-1.5 rounded-xl text-xs font-bold text-white bg-[#0e3230] hover:bg-[#123a38] border border-neutral-700 flex items-center gap-1.5 cursor-pointer"
                         >
-                          <Plus className="w-3.5 h-3.5 text-[#FA5C1A]" />
+                          <Plus className="w-3.5 h-3.5 text-[#5eead4]" />
                           <span>Add Benefit Bullet</span>
                         </button>
                       </div>
@@ -1456,7 +1447,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                                 solution: { ...localContent.solution, heading: e.target.value },
                               })
                             }
-                            className="w-full px-4 py-2.5 rounded-xl bg-[#1C1C1C] border border-neutral-700 text-sm text-white"
+                            className="w-full px-4 py-2.5 rounded-xl bg-[#0b2b2a] border border-neutral-700 text-sm text-white"
                           />
                         </div>
 
@@ -1473,7 +1464,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                                 solution: { ...localContent.solution, title: e.target.value },
                               })
                             }
-                            className="w-full px-4 py-2.5 rounded-xl bg-[#1C1C1C] border border-neutral-700 text-sm text-white"
+                            className="w-full px-4 py-2.5 rounded-xl bg-[#0b2b2a] border border-neutral-700 text-sm text-white"
                           />
                         </div>
 
@@ -1490,7 +1481,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                                 solution: { ...localContent.solution, description: e.target.value },
                               })
                             }
-                            className="w-full px-4 py-2.5 rounded-xl bg-[#1C1C1C] border border-neutral-700 text-sm text-white"
+                            className="w-full px-4 py-2.5 rounded-xl bg-[#0b2b2a] border border-neutral-700 text-sm text-white"
                           />
                         </div>
 
@@ -1507,7 +1498,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                                 solution: { ...localContent.solution, ctaText: e.target.value },
                               })
                             }
-                            className="w-full px-4 py-2 rounded-xl bg-[#1C1C1C] border border-neutral-700 text-xs text-white"
+                            className="w-full px-4 py-2 rounded-xl bg-[#0b2b2a] border border-neutral-700 text-xs text-white"
                           />
                         </div>
 
@@ -1518,7 +1509,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                           {localContent.solution.benefits.map((benefit, bIdx) => (
                             <div
                               key={bIdx}
-                              className="flex items-center gap-3 p-3 rounded-xl bg-[#1A1A1A] border border-neutral-800"
+                              className="flex items-center gap-3 p-3 rounded-xl bg-[#0a2928] border border-neutral-800"
                             >
                               <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
                               <input
@@ -1532,7 +1523,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                                     solution: { ...localContent.solution, benefits: copy },
                                   });
                                 }}
-                                className="flex-1 px-3 py-1.5 rounded-lg bg-[#242424] border border-neutral-700 text-xs text-white"
+                                className="flex-1 px-3 py-1.5 rounded-lg bg-[#0f3432] border border-neutral-700 text-xs text-white"
                               />
                               <button
                                 type="button"
@@ -1545,7 +1536,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                                     solution: { ...localContent.solution, benefits: copy },
                                   });
                                 }}
-                                className="p-2 rounded-lg text-neutral-500 hover:text-red-400 hover:bg-[#2A2A2A] cursor-pointer"
+                                className="p-2 rounded-lg text-neutral-500 hover:text-red-400 hover:bg-[#123a38] cursor-pointer"
                               >
                                 <Trash2 className="w-4 h-4" />
                               </button>
@@ -1558,9 +1549,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
                   {/* SubTab 4: WHY CHOOSE US */}
                   {contentSubTab === 'whyUs' && (
-                    <div className="p-6 rounded-3xl bg-[#141414] border border-neutral-800 space-y-5">
+                    <div className="p-6 rounded-3xl bg-[#072322] border border-neutral-800 space-y-5">
                       <div className="flex items-center justify-between border-b border-neutral-800 pb-3">
-                        <h4 className="text-xs uppercase font-bold text-[#FA5C1A] tracking-wider">
+                        <h4 className="text-xs uppercase font-bold text-[#5eead4] tracking-wider">
                           Why Choose Us Section
                         </h4>
                         <button
@@ -1581,9 +1572,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                               whyChooseUs: { ...localContent.whyChooseUs, items: newItems },
                             });
                           }}
-                          className="px-3.5 py-1.5 rounded-xl text-xs font-bold text-white bg-[#222222] hover:bg-[#2A2A2A] border border-neutral-700 flex items-center gap-1.5 cursor-pointer"
+                          className="px-3.5 py-1.5 rounded-xl text-xs font-bold text-white bg-[#0e3230] hover:bg-[#123a38] border border-neutral-700 flex items-center gap-1.5 cursor-pointer"
                         >
-                          <Plus className="w-3.5 h-3.5 text-[#FA5C1A]" />
+                          <Plus className="w-3.5 h-3.5 text-[#5eead4]" />
                           <span>Add Item</span>
                         </button>
                       </div>
@@ -1601,7 +1592,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                               whyChooseUs: { ...localContent.whyChooseUs, heading: e.target.value },
                             })
                           }
-                          className="w-full px-4 py-2.5 rounded-xl bg-[#1C1C1C] border border-neutral-700 text-sm text-white"
+                          className="w-full px-4 py-2.5 rounded-xl bg-[#0b2b2a] border border-neutral-700 text-sm text-white"
                         />
                       </div>
 
@@ -1609,10 +1600,10 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                         {localContent.whyChooseUs.items.map((item, idx) => (
                           <div
                             key={item.id || idx}
-                            className="p-4 rounded-2xl bg-[#181818] border border-neutral-800 space-y-3"
+                            className="p-4 rounded-2xl bg-[#092726] border border-neutral-800 space-y-3"
                           >
                             <div className="flex items-center justify-between">
-                              <span className="text-xs font-bold text-[#FA5C1A]">Item 0{idx + 1}</span>
+                              <span className="text-xs font-bold text-[#5eead4]">Item 0{idx + 1}</span>
                               <button
                                 type="button"
                                 onClick={() => {
@@ -1624,7 +1615,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                                     whyChooseUs: { ...localContent.whyChooseUs, items: copy },
                                   });
                                 }}
-                                className="p-1.5 rounded text-neutral-500 hover:text-red-400 hover:bg-[#222222]"
+                                className="p-1.5 rounded text-neutral-500 hover:text-red-400 hover:bg-[#0e3230]"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
                               </button>
@@ -1640,7 +1631,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                                   whyChooseUs: { ...localContent.whyChooseUs, items: copy },
                                 });
                               }}
-                              className="w-full px-3 py-1.5 rounded-lg bg-[#222222] border border-neutral-700 text-xs font-bold text-white"
+                              className="w-full px-3 py-1.5 rounded-lg bg-[#0e3230] border border-neutral-700 text-xs font-bold text-white"
                               placeholder="Title"
                             />
                             <textarea
@@ -1654,7 +1645,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                                   whyChooseUs: { ...localContent.whyChooseUs, items: copy },
                                 });
                               }}
-                              className="w-full px-3 py-1.5 rounded-lg bg-[#222222] border border-neutral-700 text-xs text-neutral-300"
+                              className="w-full px-3 py-1.5 rounded-lg bg-[#0e3230] border border-neutral-700 text-xs text-neutral-300"
                               placeholder="Description"
                             />
                           </div>
@@ -1665,9 +1656,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
                   {/* SubTab 5: HOW IT WORKS */}
                   {contentSubTab === 'howItWorks' && (
-                    <div className="p-6 rounded-3xl bg-[#141414] border border-neutral-800 space-y-5">
+                    <div className="p-6 rounded-3xl bg-[#072322] border border-neutral-800 space-y-5">
                       <div className="flex items-center justify-between border-b border-neutral-800 pb-3">
-                        <h4 className="text-xs uppercase font-bold text-[#FA5C1A] tracking-wider">
+                        <h4 className="text-xs uppercase font-bold text-[#5eead4] tracking-wider">
                           How It Works Steps (Onboarding Workflow)
                         </h4>
                         <button
@@ -1690,9 +1681,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                               howItWorks: { ...localContent.howItWorks, steps: newSteps },
                             });
                           }}
-                          className="px-3.5 py-1.5 rounded-xl text-xs font-bold text-white bg-[#222222] hover:bg-[#2A2A2A] border border-neutral-700 flex items-center gap-1.5 cursor-pointer"
+                          className="px-3.5 py-1.5 rounded-xl text-xs font-bold text-white bg-[#0e3230] hover:bg-[#123a38] border border-neutral-700 flex items-center gap-1.5 cursor-pointer"
                         >
-                          <Plus className="w-3.5 h-3.5 text-[#FA5C1A]" />
+                          <Plus className="w-3.5 h-3.5 text-[#5eead4]" />
                           <span>Add Step</span>
                         </button>
                       </div>
@@ -1701,11 +1692,11 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                         {localContent.howItWorks.steps.map((step, sIdx) => (
                           <div
                             key={sIdx}
-                            className="p-4 rounded-2xl bg-[#181818] border border-neutral-800 space-y-3"
+                            className="p-4 rounded-2xl bg-[#092726] border border-neutral-800 space-y-3"
                           >
                             <div className="flex items-center justify-between">
                               <div className="flex items-center gap-2">
-                                <span className="text-xs font-bold text-[#FA5C1A]">Step</span>
+                                <span className="text-xs font-bold text-[#5eead4]">Step</span>
                                 <input
                                   type="text"
                                   value={step.stepNumber}
@@ -1717,7 +1708,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                                       howItWorks: { ...localContent.howItWorks, steps: copy },
                                     });
                                   }}
-                                  className="w-12 px-2 py-0.5 rounded bg-[#222222] border border-neutral-700 text-xs text-white text-center font-bold"
+                                  className="w-12 px-2 py-0.5 rounded bg-[#0e3230] border border-neutral-700 text-xs text-white text-center font-bold"
                                 />
                               </div>
                               <button
@@ -1731,7 +1722,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                                     howItWorks: { ...localContent.howItWorks, steps: copy },
                                   });
                                 }}
-                                className="p-1.5 rounded text-neutral-500 hover:text-red-400 hover:bg-[#222222]"
+                                className="p-1.5 rounded text-neutral-500 hover:text-red-400 hover:bg-[#0e3230]"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
                               </button>
@@ -1747,7 +1738,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                                   howItWorks: { ...localContent.howItWorks, steps: copy },
                                 });
                               }}
-                              className="w-full px-3 py-1.5 rounded-lg bg-[#222222] border border-neutral-700 text-xs font-bold text-white"
+                              className="w-full px-3 py-1.5 rounded-lg bg-[#0e3230] border border-neutral-700 text-xs font-bold text-white"
                               placeholder="Step Title"
                             />
                             <textarea
@@ -1761,7 +1752,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                                   howItWorks: { ...localContent.howItWorks, steps: copy },
                                 });
                               }}
-                              className="w-full px-3 py-1.5 rounded-lg bg-[#222222] border border-neutral-700 text-xs text-neutral-300"
+                              className="w-full px-3 py-1.5 rounded-lg bg-[#0e3230] border border-neutral-700 text-xs text-neutral-300"
                               placeholder="Step Description"
                             />
                           </div>
@@ -1772,9 +1763,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
                   {/* SubTab 6: OFFICE & CONTACT */}
                   {contentSubTab === 'contact' && (
-                    <div className="p-6 rounded-3xl bg-[#141414] border border-neutral-800 space-y-5">
+                    <div className="p-6 rounded-3xl bg-[#072322] border border-neutral-800 space-y-5">
                       <div className="border-b border-neutral-800 pb-3">
-                        <h4 className="text-xs uppercase font-bold text-[#FA5C1A] tracking-wider">
+                        <h4 className="text-xs uppercase font-bold text-[#5eead4] tracking-wider">
                           London Office, Telephony & Social Channels
                         </h4>
                         <p className="text-[11px] text-neutral-400">
@@ -1799,7 +1790,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                                 },
                               })
                             }
-                            className="w-full px-3 py-2 rounded-xl bg-[#1C1C1C] border border-neutral-700 text-sm text-white"
+                            className="w-full px-3 py-2 rounded-xl bg-[#0b2b2a] border border-neutral-700 text-sm text-white"
                           />
                         </div>
 
@@ -1819,7 +1810,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                                 },
                               })
                             }
-                            className="w-full px-3 py-2 rounded-xl bg-[#1C1C1C] border border-neutral-700 text-sm text-white"
+                            className="w-full px-3 py-2 rounded-xl bg-[#0b2b2a] border border-neutral-700 text-sm text-white"
                           />
                         </div>
 
@@ -1839,7 +1830,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                                 },
                               })
                             }
-                            className="w-full px-3 py-2 rounded-xl bg-[#1C1C1C] border border-neutral-700 text-sm text-white"
+                            className="w-full px-3 py-2 rounded-xl bg-[#0b2b2a] border border-neutral-700 text-sm text-white"
                           />
                         </div>
 
@@ -1859,7 +1850,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                                 },
                               })
                             }
-                            className="w-full px-3 py-2 rounded-xl bg-[#1C1C1C] border border-neutral-700 text-sm text-white"
+                            className="w-full px-3 py-2 rounded-xl bg-[#0b2b2a] border border-neutral-700 text-sm text-white"
                           />
                         </div>
 
@@ -1879,7 +1870,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                                 },
                               })
                             }
-                            className="w-full px-3 py-2 rounded-xl bg-[#1C1C1C] border border-neutral-700 text-sm text-white"
+                            className="w-full px-3 py-2 rounded-xl bg-[#0b2b2a] border border-neutral-700 text-sm text-white"
                           />
                         </div>
 
@@ -1899,14 +1890,14 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                                 },
                               })
                             }
-                            className="w-full px-3 py-2 rounded-xl bg-[#1C1C1C] border border-neutral-700 text-sm text-white"
+                            className="w-full px-3 py-2 rounded-xl bg-[#0b2b2a] border border-neutral-700 text-sm text-white"
                           />
                         </div>
 
                         {/* Social Media Links shortcut */}
-                        <div className="md:col-span-2 pt-4 mt-2 border-t border-neutral-800 flex flex-wrap items-center justify-between gap-3 bg-[#111111] p-4 rounded-2xl">
+                        <div className="md:col-span-2 pt-4 mt-2 border-t border-neutral-800 flex flex-wrap items-center justify-between gap-3 bg-[#051c1c] p-4 rounded-2xl">
                           <div className="flex items-center gap-3">
-                            <div className="w-9 h-9 rounded-xl bg-[#FA5C1A]/10 border border-[#FA5C1A]/30 flex items-center justify-center text-[#FA5C1A]">
+                            <div className="w-9 h-9 rounded-xl bg-[#12b39a]/10 border border-[#12b39a]/30 flex items-center justify-center text-[#5eead4]">
                               <Share2 className="w-4 h-4" />
                             </div>
                             <div>
@@ -1921,7 +1912,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                           <button
                             type="button"
                             onClick={() => setActiveTab('socials')}
-                            className="px-4 py-2 rounded-xl bg-[#1C1C1C] border border-[#FA5C1A]/50 text-xs font-bold text-[#FA5C1A] hover:bg-[#FA5C1A] hover:text-white transition-colors cursor-pointer flex items-center gap-2"
+                            className="px-4 py-2 rounded-xl bg-[#0b2b2a] border border-[#12b39a]/50 text-xs font-bold text-[#5eead4] hover:bg-[#12b39a] hover:text-[#022c26] transition-colors cursor-pointer flex items-center gap-2"
                           >
                             <Share2 className="w-3.5 h-3.5" />
                             <span>OPEN SOCIAL MEDIA LINKS</span>
@@ -1950,9 +1941,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     <div className="flex items-center gap-3">
                       <button
                         onClick={handleAddPackage}
-                        className="px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider text-white bg-[#1F1F1F] hover:bg-[#282828] border border-neutral-700 flex items-center gap-2 cursor-pointer transition-colors"
+                        className="px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider text-white bg-[#0c2e2d] hover:bg-[#113735] border border-neutral-700 flex items-center gap-2 cursor-pointer transition-colors"
                       >
-                        <Plus className="w-4 h-4 text-[#FA5C1A]" />
+                        <Plus className="w-4 h-4 text-[#5eead4]" />
                         <span>Add New Package</span>
                       </button>
 
@@ -1966,20 +1957,20 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                  <div className="grid grid-cols-1 xl:grid-cols-2 2xl:grid-cols-3 gap-6">
                     {localPackages.map((pkg, idx) => (
                       <div
                         key={pkg.id}
                         className={`p-6 rounded-3xl border flex flex-col justify-between space-y-6 ${
                           pkg.isFeatured
-                            ? 'bg-[#161616] border-[#FA5C1A] shadow-lg'
-                            : 'bg-[#121212] border-neutral-800'
+                            ? 'bg-[#082524] border-[#12b39a] shadow-lg'
+                            : 'bg-[#061e1e] border-neutral-800'
                         }`}
                       >
                         <div className="space-y-4">
                           {/* Featured toggle & Actions */}
                           <div className="flex items-center justify-between pb-3 border-b border-neutral-800">
-                            <span className="text-xs font-bold uppercase tracking-wider text-[#FA5C1A]">
+                            <span className="text-xs font-bold uppercase tracking-wider text-[#5eead4]">
                               Card 0{idx + 1}
                             </span>
                             <div className="flex items-center gap-2">
@@ -1988,7 +1979,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                                 onClick={() => handleToggleFeatured(pkg.id)}
                                 className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider transition-colors cursor-pointer ${
                                   pkg.isFeatured
-                                    ? 'bg-[#FA5C1A] text-white'
+                                    ? 'bg-[#12b39a] text-[#022c26]'
                                     : 'bg-neutral-800 text-neutral-400 hover:text-white'
                                 }`}
                               >
@@ -2027,7 +2018,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                                   localPackages.map((p) => (p.id === pkg.id ? { ...p, name: val } : p))
                                 );
                               }}
-                              className="w-full px-3 py-2 rounded-xl bg-[#1E1E1E] border border-neutral-700 text-sm font-bold text-white focus:outline-none"
+                              className="w-full px-3 py-2 rounded-xl bg-[#0c2d2c] border border-neutral-700 text-sm font-bold text-white focus:outline-none"
                             />
                           </div>
 
@@ -2047,7 +2038,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                                   )
                                 );
                               }}
-                              className="w-full px-3 py-1.5 rounded-xl bg-[#1E1E1E] border border-neutral-700 text-xs text-white"
+                              className="w-full px-3 py-1.5 rounded-xl bg-[#0c2d2c] border border-neutral-700 text-xs text-white"
                             />
                           </div>
 
@@ -2067,7 +2058,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                                   )
                                 );
                               }}
-                              className="w-full px-3 py-1.5 rounded-xl bg-[#1E1E1E] border border-neutral-700 text-xs text-white"
+                              className="w-full px-3 py-1.5 rounded-xl bg-[#0c2d2c] border border-neutral-700 text-xs text-white"
                             />
                           </div>
 
@@ -2088,7 +2079,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                                     )
                                   );
                                 }}
-                                className="w-full px-2.5 py-1.5 rounded-lg bg-[#1E1E1E] border border-neutral-700 text-xs text-white"
+                                className="w-full px-2.5 py-1.5 rounded-lg bg-[#0c2d2c] border border-neutral-700 text-xs text-white"
                               />
                             </div>
                             <div>
@@ -2106,14 +2097,14 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                                     )
                                   );
                                 }}
-                                className="w-full px-2.5 py-1.5 rounded-lg bg-[#1E1E1E] border border-neutral-700 text-xs text-white"
+                                className="w-full px-2.5 py-1.5 rounded-lg bg-[#0c2d2c] border border-neutral-700 text-xs text-white"
                               />
                             </div>
                           </div>
 
                           {/* Pricing settings */}
-                          <div className="p-3 rounded-xl bg-[#1A1A1A] border border-neutral-800 space-y-2">
-                            <label className="block text-[11px] font-bold text-[#FA5C1A] uppercase">
+                          <div className="p-3 rounded-xl bg-[#0a2928] border border-neutral-800 space-y-2">
+                            <label className="block text-[11px] font-bold text-[#5eead4] uppercase">
                               Pricing Mode
                             </label>
                             <div className="grid grid-cols-2 gap-2">
@@ -2127,7 +2118,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                                     )
                                   );
                                 }}
-                                className="px-2 py-1.5 rounded bg-[#242424] border border-neutral-700 text-xs text-white"
+                                className="px-2 py-1.5 rounded bg-[#0f3432] border border-neutral-700 text-xs text-white"
                               >
                                 <option value="none">No Price (Bespoke)</option>
                                 <option value="monthly">Monthly Recurring</option>
@@ -2148,7 +2139,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                                     )
                                   );
                                 }}
-                                className="px-2 py-1.5 rounded bg-[#242424] border border-neutral-700 text-xs text-white"
+                                className="px-2 py-1.5 rounded bg-[#0f3432] border border-neutral-700 text-xs text-white"
                               />
                             </div>
                           </div>
@@ -2165,7 +2156,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                               {pkg.features.map((feat) => (
                                 <div
                                   key={feat.id}
-                                  className="flex items-center justify-between gap-2 p-1.5 rounded bg-[#1C1C1C] border border-neutral-800 text-xs"
+                                  className="flex items-center justify-between gap-2 p-1.5 rounded bg-[#0b2b2a] border border-neutral-800 text-xs"
                                 >
                                   <input
                                     type="text"
@@ -2214,7 +2205,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                                     input.value = '';
                                   }
                                 }}
-                                className="w-full px-2.5 py-1.5 rounded bg-[#1E1E1E] border border-neutral-700 text-xs text-white"
+                                className="w-full px-2.5 py-1.5 rounded bg-[#0c2d2c] border border-neutral-700 text-xs text-white"
                               />
                               <button
                                 type="button"
@@ -2227,7 +2218,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                                     input.value = '';
                                   }
                                 }}
-                                className="px-2.5 py-1 rounded bg-[#2A2A2A] hover:bg-[#FA5C1A] hover:text-white text-white text-xs font-bold cursor-pointer"
+                                className="px-2.5 py-1 rounded bg-[#123a38] hover:bg-[#12b39a] hover:text-[#022c26] text-white text-xs font-bold cursor-pointer"
                               >
                                 <Plus className="w-3.5 h-3.5" />
                               </button>
@@ -2238,7 +2229,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                         {/* Save Button for Package */}
                         <button
                           onClick={handleSavePackages}
-                          className="w-full py-2.5 rounded-xl bg-[#1C1C1C] hover:bg-[#FA5C1A] hover:text-white border border-neutral-700 text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
+                          className="w-full py-2.5 rounded-xl bg-[#0b2b2a] hover:bg-[#12b39a] hover:text-[#022c26] border border-neutral-700 text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
                         >
                           Save Package
                         </button>
@@ -2265,9 +2256,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     <div className="flex items-center gap-3">
                       <button
                         onClick={handleAddService}
-                        className="px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider text-white bg-[#1F1F1F] hover:bg-[#282828] border border-neutral-700 flex items-center gap-2 cursor-pointer"
+                        className="px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider text-white bg-[#0c2e2d] hover:bg-[#113735] border border-neutral-700 flex items-center gap-2 cursor-pointer"
                       >
-                        <Plus className="w-4 h-4 text-[#FA5C1A]" />
+                        <Plus className="w-4 h-4 text-[#5eead4]" />
                         <span>Add New Service</span>
                       </button>
 
@@ -2285,7 +2276,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     {localServices.map((svc) => (
                       <div
                         key={svc.id}
-                        className="p-5 rounded-2xl bg-[#141414] border border-neutral-800 space-y-3"
+                        className="p-5 rounded-2xl bg-[#072322] border border-neutral-800 space-y-3"
                       >
                         <div className="flex items-center justify-between gap-2">
                           <input
@@ -2297,7 +2288,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                                 localServices.map((s) => (s.id === svc.id ? { ...s, name: val } : s))
                               );
                             }}
-                            className="font-bold text-white bg-transparent border-b border-transparent focus:border-[#FA5C1A] text-sm focus:outline-none flex-1"
+                            className="font-bold text-white bg-transparent border-b border-transparent focus:border-[#12b39a] text-sm focus:outline-none flex-1"
                           />
                           <div className="flex items-center gap-2">
                             <label className="flex items-center gap-1.5 text-xs text-neutral-400 cursor-pointer">
@@ -2312,14 +2303,14 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                                     )
                                   );
                                 }}
-                                className="rounded text-[#FA5C1A]"
+                                className="rounded text-[#5eead4]"
                               />
                               <span>{svc.enabled ? 'Active' : 'Hidden'}</span>
                             </label>
                             <button
                               type="button"
                               onClick={() => handleDeleteService(svc.id)}
-                              className="p-1.5 rounded text-neutral-500 hover:text-red-400 hover:bg-[#222222]"
+                              className="p-1.5 rounded text-neutral-500 hover:text-red-400 hover:bg-[#0e3230]"
                               title="Delete Service"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -2338,7 +2329,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                               )
                             );
                           }}
-                          className="w-full px-3 py-2 rounded-xl bg-[#1C1C1C] border border-neutral-700 text-xs text-neutral-300 focus:outline-none"
+                          className="w-full px-3 py-2 rounded-xl bg-[#0b2b2a] border border-neutral-700 text-xs text-neutral-300 focus:outline-none"
                         ></textarea>
                       </div>
                     ))}
@@ -2363,9 +2354,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     <div className="flex items-center gap-3">
                       <button
                         onClick={handleAddIndustry}
-                        className="px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider text-white bg-[#1F1F1F] hover:bg-[#282828] border border-neutral-700 flex items-center gap-2 cursor-pointer"
+                        className="px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider text-white bg-[#0c2e2d] hover:bg-[#113735] border border-neutral-700 flex items-center gap-2 cursor-pointer"
                       >
-                        <Plus className="w-4 h-4 text-[#FA5C1A]" />
+                        <Plus className="w-4 h-4 text-[#5eead4]" />
                         <span>Add New Industry</span>
                       </button>
 
@@ -2379,11 +2370,11 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-4">
                     {localIndustries.map((ind) => (
                       <div
                         key={ind.id}
-                        className="p-5 rounded-2xl bg-[#141414] border border-neutral-800 space-y-3"
+                        className="p-5 rounded-2xl bg-[#072322] border border-neutral-800 space-y-3"
                       >
                         <div className="flex items-center justify-between gap-2">
                           <input
@@ -2395,7 +2386,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                                 localIndustries.map((i) => (i.id === ind.id ? { ...i, name: val } : i))
                               );
                             }}
-                            className="font-bold text-white bg-transparent border-b border-transparent focus:border-[#FA5C1A] text-sm focus:outline-none flex-1"
+                            className="font-bold text-white bg-transparent border-b border-transparent focus:border-[#12b39a] text-sm focus:outline-none flex-1"
                           />
                           <div className="flex items-center gap-2">
                             <label className="flex items-center gap-1.5 text-xs text-neutral-400 cursor-pointer">
@@ -2433,7 +2424,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                               )
                             );
                           }}
-                          className="w-full px-2.5 py-1.5 rounded bg-[#1C1C1C] border border-neutral-700 text-xs text-neutral-300"
+                          className="w-full px-2.5 py-1.5 rounded bg-[#0b2b2a] border border-neutral-700 text-xs text-neutral-300"
                         />
                       </div>
                     ))}
@@ -2448,7 +2439,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 <div className="space-y-6">
                   <div className="flex flex-wrap items-center justify-between gap-4">
                     <div>
-                      <div className="inline-flex items-center gap-2 text-xs uppercase font-bold tracking-widest text-[#FA5C1A]">
+                      <div className="inline-flex items-center gap-2 text-xs uppercase font-bold tracking-widest text-[#5eead4]">
                         <span>UNLIMITED CLIENT LOGOS & PARTNER BRANDS</span>
                       </div>
                       <h3 className="text-lg sm:text-xl font-bold uppercase text-white font-display mt-0.5">
@@ -2462,7 +2453,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     <div className="flex flex-wrap items-center gap-3">
                       <button
                         onClick={handleAddPresetGlobalBrands}
-                        className="px-3.5 py-2 rounded-xl text-xs font-semibold text-neutral-300 hover:text-white bg-[#1F1F1F] hover:bg-[#282828] border border-neutral-700 transition-colors cursor-pointer"
+                        className="px-3.5 py-2 rounded-xl text-xs font-semibold text-neutral-300 hover:text-white bg-[#0c2e2d] hover:bg-[#113735] border border-neutral-700 transition-colors cursor-pointer"
                         title="Add 3 popular Global partners"
                       >
                         + Add 3 Global Presets
@@ -2470,10 +2461,10 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
                       <button
                         onClick={handleAddBrand}
-                        className="px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider text-white bg-[#FA5C1A] hover:bg-[#964E28] flex items-center gap-2 cursor-pointer shadow-md transition-colors"
+                        className="px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider text-[#022c26] bg-[#12b39a] hover:bg-[#5eead4] flex items-center gap-2 cursor-pointer shadow-md transition-colors"
                       >
                         <Plus className="w-4 h-4" />
-                        <span>+ ADD NEW CLIENT / BRAND</span>
+                        <span>ADD NEW CLIENT / BRAND</span>
                       </button>
 
                       <button
@@ -2487,7 +2478,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   </div>
 
                   {localBrands.length === 0 ? (
-                    <div className="p-12 text-center rounded-3xl bg-[#141414] border border-neutral-800 space-y-4">
+                    <div className="p-12 text-center rounded-3xl bg-[#072322] border border-neutral-800 space-y-4">
                       <Users className="w-12 h-12 text-neutral-600 mx-auto" />
                       <h4 className="text-base font-bold uppercase text-white">No Client Brands Added</h4>
                       <p className="text-xs text-neutral-400 max-w-sm mx-auto">
@@ -2502,22 +2493,22 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                         </button>
                         <button
                           onClick={handleAddPresetGlobalBrands}
-                          className="px-6 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider bg-[#222222] text-white border border-neutral-700 cursor-pointer"
+                          className="px-6 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider bg-[#0e3230] text-white border border-neutral-700 cursor-pointer"
                         >
                           IMPORT GLOBAL PRESETS
                         </button>
                       </div>
                     </div>
                   ) : (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
                       {localBrands.map((brand, idx) => (
                         <div
                           key={brand.id}
-                          className="p-5 rounded-2xl bg-[#141414] border border-neutral-800 hover:border-neutral-700 space-y-3 transition-colors"
+                          className="p-5 rounded-2xl bg-[#072322] border border-neutral-800 hover:border-neutral-700 space-y-3 transition-colors"
                         >
                           {/* Card Header & Reordering */}
                           <div className="flex items-center justify-between pb-2 border-b border-neutral-800/80">
-                            <span className="text-[11px] font-bold uppercase tracking-wider text-[#FA5C1A]">
+                            <span className="text-[11px] font-bold uppercase tracking-wider text-[#5eead4]">
                               Client #{idx + 1}
                             </span>
                             <div className="flex items-center gap-1.5">
@@ -2564,7 +2555,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                                   localBrands.map((b) => (b.id === brand.id ? { ...b, name: val } : b))
                                 );
                               }}
-                              className="w-full px-3 py-2 rounded-xl bg-[#1C1C1C] border border-neutral-700 text-sm font-bold text-white focus:outline-none focus:border-[#FA5C1A]"
+                              className="w-full px-3 py-2 rounded-xl bg-[#0b2b2a] border border-neutral-700 text-sm font-bold text-white focus:outline-none focus:border-[#12b39a]"
                               placeholder="Brand name"
                             />
                           </div>
@@ -2585,7 +2576,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                                   )
                                 );
                               }}
-                              className="w-full px-3 py-1.5 rounded-xl bg-[#1C1C1C] border border-neutral-700 text-xs text-white"
+                              className="w-full px-3 py-1.5 rounded-xl bg-[#0b2b2a] border border-neutral-700 text-xs text-white"
                               placeholder="Display logo text"
                             />
                           </div>
@@ -2607,7 +2598,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                                   )
                                 );
                               }}
-                              className="w-full px-3 py-1.5 rounded-xl bg-[#1C1C1C] border border-neutral-700 text-xs text-white"
+                              className="w-full px-3 py-1.5 rounded-xl bg-[#0b2b2a] border border-neutral-700 text-xs text-white"
                             />
                           </div>
 
@@ -2625,12 +2616,12 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                                     )
                                   );
                                 }}
-                                className="rounded text-[#FA5C1A]"
+                                className="rounded text-[#5eead4]"
                               />
                               <span>{brand.enabled ? 'Visible in Carousel' : 'Hidden'}</span>
                             </label>
 
-                            <div className="px-2.5 py-1 rounded-md bg-[#222222] border border-neutral-700 text-[10px] font-bold text-[#FA5C1A] uppercase tracking-wider">
+                            <div className="px-2.5 py-1 rounded-md bg-[#0e3230] border border-neutral-700 text-[10px] font-bold text-[#5eead4] uppercase tracking-wider">
                               {brand.logoText || brand.name.slice(0, 10)}
                             </div>
                           </div>
@@ -2649,8 +2640,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   {/* Section Header */}
                   <div className="flex flex-wrap items-center justify-between gap-4">
                     <div>
-                      <div className="inline-flex items-center gap-2 text-xs uppercase font-bold tracking-widest text-[#FA5C1A]">
-                        <Share2 className="w-3.5 h-3.5 text-[#FA5C1A]" />
+                      <div className="inline-flex items-center gap-2 text-xs uppercase font-bold tracking-widest text-[#5eead4]">
+                        <Share2 className="w-3.5 h-3.5 text-[#5eead4]" />
                         <span>CHANNELS & NETWORKS</span>
                       </div>
                       <h3 className="text-xl font-bold uppercase text-white font-display mt-1">
@@ -2672,7 +2663,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   </div>
 
                   {/* Real-time Website Preview Box */}
-                  <div className="p-5 rounded-3xl bg-[#141414] border border-[#FA5C1A]/30 shadow-lg space-y-3">
+                  <div className="p-5 rounded-3xl bg-[#072322] border border-[#12b39a]/30 shadow-lg space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
                         <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
@@ -2691,7 +2682,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       </span>
                     </div>
 
-                    <div className="p-4 rounded-2xl bg-[#0C0C0C] border border-neutral-800 flex flex-wrap items-center justify-between gap-4">
+                    <div className="p-4 rounded-2xl bg-[#041716] border border-neutral-800 flex flex-wrap items-center justify-between gap-4">
                       <div>
                         <div className="text-[11px] text-neutral-500 uppercase tracking-wider mb-2 font-semibold">
                           VISITOR DISPLAY PREVIEW:
@@ -2715,7 +2706,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                         <span className="text-[10px] text-neutral-500 block">
                           Icon clicks open configured URL in a new tab
                         </span>
-                        <span className="text-[10px] text-[#FA5C1A] block">
+                        <span className="text-[10px] text-[#5eead4] block">
                           Empty fields automatically remove the icon
                         </span>
                       </div>
@@ -2735,9 +2726,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       return (
                         <div
                           key={platform.key}
-                          className={`p-5 rounded-3xl bg-[#141414] border transition-colors ${
+                          className={`p-5 rounded-3xl bg-[#072322] border transition-colors ${
                             isConfigured
-                              ? 'border-[#FA5C1A]/40 shadow-sm'
+                              ? 'border-[#12b39a]/40 shadow-sm'
                               : 'border-neutral-800 hover:border-neutral-700'
                           } space-y-4`}
                         >
@@ -2747,8 +2738,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                               <div
                                 className={`w-11 h-11 rounded-2xl flex items-center justify-center border transition-colors ${
                                   isConfigured
-                                    ? 'bg-[#1D1D1D] border-[#FA5C1A]/60 text-[#FA5C1A]'
-                                    : 'bg-[#111111] border-neutral-800 text-neutral-500'
+                                    ? 'bg-[#0b2b2a] border-[#12b39a]/60 text-[#5eead4]'
+                                    : 'bg-[#051c1c] border-neutral-800 text-neutral-500'
                                 }`}
                               >
                                 <SocialPlatformIcon platform={platform.key} className="w-5 h-5" />
@@ -2768,7 +2759,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                               className={`px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider ${
                                 isConfigured
                                   ? 'bg-emerald-950/70 border border-emerald-500/40 text-emerald-300'
-                                  : 'bg-[#1C1C1C] border border-neutral-800 text-neutral-500'
+                                  : 'bg-[#0b2b2a] border border-neutral-800 text-neutral-500'
                               }`}
                             >
                               {isConfigured ? 'Active (Shown)' : 'Hidden (Empty)'}
@@ -2785,7 +2776,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                               value={currentVal}
                               onChange={(e) => handleUpdateSocialLink(platform.key, e.target.value)}
                               placeholder={platform.placeholder}
-                              className="w-full px-3.5 py-2.5 rounded-xl bg-[#1A1A1A] border border-neutral-700 focus:border-[#FA5C1A] text-white text-xs focus:outline-none placeholder:text-neutral-600 transition-colors"
+                              className="w-full px-3.5 py-2.5 rounded-xl bg-[#0a2928] border border-neutral-700 focus:border-[#12b39a] text-white text-xs focus:outline-none placeholder:text-neutral-600 transition-colors"
                             />
                           </div>
 
@@ -2796,7 +2787,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                                 href={formatted}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#FA5C1A] hover:text-white transition-colors cursor-pointer"
+                                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#5eead4] hover:text-white transition-colors cursor-pointer"
                               >
                                 <ExternalLink className="w-3.5 h-3.5" />
                                 <span>Open live link</span>
@@ -2823,7 +2814,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   </div>
 
                   {/* Bottom Save Bar */}
-                  <div className="p-5 rounded-3xl bg-[#111111] border border-neutral-800 flex flex-wrap items-center justify-between gap-4">
+                  <div className="p-5 rounded-3xl bg-[#051c1c] border border-neutral-800 flex flex-wrap items-center justify-between gap-4">
                     <div className="space-y-1">
                       <div className="text-xs font-bold text-white uppercase tracking-wider">
                         INSTANT PERSISTENCE & DEPLOYMENT
@@ -2850,8 +2841,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
               {activeTab === 'security' && (
                 <div className="space-y-6 max-w-2xl">
                   <div>
-                    <div className="inline-flex items-center gap-2 text-xs uppercase font-bold tracking-widest text-[#FA5C1A]">
-                      <Key className="w-3.5 h-3.5 text-[#FA5C1A]" />
+                    <div className="inline-flex items-center gap-2 text-xs uppercase font-bold tracking-widest text-[#5eead4]">
+                      <Key className="w-3.5 h-3.5 text-[#5eead4]" />
                       <span>CREDENTIALS & ACCESS CONTROL</span>
                     </div>
                     <h3 className="text-xl font-bold uppercase text-white font-display mt-1">
@@ -2879,7 +2870,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     </div>
                   )}
 
-                  <div className="p-6 sm:p-8 rounded-3xl bg-[#141414] border border-[#FA5C1A]/40 shadow-2xl space-y-6">
+                  <div className="p-6 sm:p-8 rounded-3xl bg-[#072322] border border-[#12b39a]/40 shadow-2xl space-y-6">
                     <form onSubmit={handleChangePassword} className="space-y-5">
                       {/* Current Password */}
                       <div>
@@ -2893,7 +2884,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                             value={currentPasswordInput}
                             onChange={(e) => setCurrentPasswordInput(e.target.value)}
                             placeholder="Enter current master password"
-                            className="w-full px-4 py-3 rounded-xl bg-[#1C1C1C] border border-neutral-700 focus:border-[#FA5C1A] text-white text-sm focus:outline-none pr-11"
+                            className="w-full px-4 py-3 rounded-xl bg-[#0b2b2a] border border-neutral-700 focus:border-[#12b39a] text-white text-sm focus:outline-none pr-11"
                           />
                           <button
                             type="button"
@@ -2921,7 +2912,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                             value={newPasswordInput}
                             onChange={(e) => setNewPasswordInput(e.target.value)}
                             placeholder="Enter new strong password"
-                            className="w-full px-4 py-3 rounded-xl bg-[#1C1C1C] border border-neutral-700 focus:border-[#FA5C1A] text-white text-sm focus:outline-none pr-11"
+                            className="w-full px-4 py-3 rounded-xl bg-[#0b2b2a] border border-neutral-700 focus:border-[#12b39a] text-white text-sm focus:outline-none pr-11"
                           />
                           <button
                             type="button"
@@ -2948,7 +2939,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                           value={confirmPasswordInput}
                           onChange={(e) => setConfirmPasswordInput(e.target.value)}
                           placeholder="Re-type new password"
-                          className="w-full px-4 py-3 rounded-xl bg-[#1C1C1C] border border-neutral-700 focus:border-[#FA5C1A] text-white text-sm focus:outline-none"
+                          className="w-full px-4 py-3 rounded-xl bg-[#0b2b2a] border border-neutral-700 focus:border-[#12b39a] text-white text-sm focus:outline-none"
                         />
                       </div>
 
@@ -2964,28 +2955,29 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   </div>
 
                   {/* Admin Email Configuration Card */}
-                  <div className="p-6 rounded-3xl bg-[#141414] border border-neutral-800 space-y-4">
+                  <div className="p-6 rounded-3xl bg-[#072322] border border-neutral-800 space-y-4">
                     <div className="flex items-center justify-between">
-                      <h4 className="text-xs uppercase font-bold text-[#FA5C1A] tracking-wider">
+                      <h4 className="text-xs uppercase font-bold text-[#5eead4] tracking-wider">
                         Admin Notification Email
                       </h4>
                       {adminEmailStatus && (
                         <span className="text-xs text-emerald-400 font-semibold">{adminEmailStatus}</span>
                       )}
                     </div>
+                    <p className="text-xs text-neutral-400">You also sign in to this console with this email address.</p>
 
-                    <div className="flex items-center gap-3">
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
                       <input
                         type="email"
                         value={adminEmail}
                         onChange={(e) => setAdminEmail(e.target.value)}
-                        className="flex-1 px-4 py-2.5 rounded-xl bg-[#1C1C1C] border border-neutral-700 text-sm text-white focus:outline-none focus:border-[#FA5C1A]"
+                        className="flex-1 px-4 py-2.5 rounded-xl bg-[#0b2b2a] border border-neutral-700 text-sm text-white focus:outline-none focus:border-[#12b39a]"
                         placeholder="admin@callingdesk.co.uk"
                       />
                       <button
                         type="button"
                         onClick={handleUpdateAdminEmail}
-                        className="px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider text-white bg-[#222222] hover:bg-[#2A2A2A] border border-neutral-700 cursor-pointer"
+                        className="px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider text-white bg-[#0e3230] hover:bg-[#123a38] border border-neutral-700 cursor-pointer"
                       >
                         Update Email
                       </button>
@@ -2993,9 +2985,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   </div>
                 </div>
               )}
-            </div>
           </div>
-        )}
+        </main>
       </div>
     </div>
   );

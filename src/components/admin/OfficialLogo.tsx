@@ -74,47 +74,47 @@ export const OfficialLogo: React.FC<OfficialLogoProps> = ({
             >
               <path
                 d="M 23 46 C 23 20, 77 20, 77 46"
-                stroke="#F5F5F5"
+                stroke="#f1f7f6"
                 strokeWidth="6"
                 strokeLinecap="round"
               />
-              <rect x="11" y="33" width="13" height="26" rx="6.5" fill="#F5F5F5" />
-              <rect x="76" y="33" width="13" height="26" rx="6.5" fill="#F5F5F5" />
-              <rect x="29" y="30" width="42" height="38" rx="17" fill="#F5F5F5" />
-              <circle cx="43" cy="45" r="3.2" fill="#111111" />
-              <circle cx="57" cy="45" r="3.2" fill="#111111" />
+              <rect x="11" y="33" width="13" height="26" rx="6.5" fill="#f1f7f6" />
+              <rect x="76" y="33" width="13" height="26" rx="6.5" fill="#f1f7f6" />
+              <rect x="29" y="30" width="42" height="38" rx="17" fill="#f1f7f6" />
+              <circle cx="43" cy="45" r="3.2" fill="#051c1c" />
+              <circle cx="57" cy="45" r="3.2" fill="#051c1c" />
               <path
                 d="M 44 53 C 46.5 58.5, 53.5 58.5, 56 53"
-                stroke="#111111"
+                stroke="#051c1c"
                 strokeWidth="2.6"
                 strokeLinecap="round"
               />
               <path
                 d="M 17 56 C 17 73, 34 76, 44 72"
-                stroke="#F5F5F5"
+                stroke="#f1f7f6"
                 strokeWidth="4"
                 strokeLinecap="round"
               />
-              <rect x="42" y="67" width="14" height="9" rx="4.5" fill="#FA5C1A" />
+              <rect x="42" y="67" width="14" height="9" rx="4.5" fill="#12b39a" />
             </svg>
           </div>
         )}
 
         <div className="flex flex-col leading-none">
           <div className={`font-bold tracking-tight ${textScaleMap[size]} flex items-baseline font-display whitespace-nowrap`}>
-            <span className="text-[#F5F5F5] font-bold">callingdesk</span>
-            <span className="text-[#FA5C1A] font-extrabold ml-1.5">global</span>
+            <span className="text-[#f1f7f6] font-bold">callingdesk</span>
+            <span className="text-[#5eead4] font-extrabold ml-1.5">global</span>
           </div>
 
           {showTagline && (
-            <div className={`flex items-center gap-1.5 mt-1.5 font-semibold text-[#FA5C1A] ${taglineScaleMap[size]} uppercase select-none whitespace-nowrap`}>
-              <span className="h-[1px] w-3 bg-[#333333]" />
+            <div className={`flex items-center gap-1.5 mt-1.5 font-semibold text-[#5eead4] ${taglineScaleMap[size]} uppercase select-none whitespace-nowrap`}>
+              <span className="h-[1px] w-3 bg-[#164240]" />
               <span>CONNECT</span>
-              <span className="text-[#B0B0B0]">•</span>
+              <span className="text-[#9ab2af]">•</span>
               <span>SUPPORT</span>
-              <span className="text-[#B0B0B0]">•</span>
+              <span className="text-[#9ab2af]">•</span>
               <span>GROW</span>
-              <span className="h-[1px] w-3 bg-[#333333]" />
+              <span className="h-[1px] w-3 bg-[#164240]" />
             </div>
           )}
         </div>

@@ -22,7 +22,7 @@ const POST_handler: APIRoute = async ({ request, clientAddress }) => {
   if (!password) return badRequest('Password is required');
 
   if (!db.verifyAdmin(email, password)) {
-    return json({ error: 'Invalid admin credentials. Please enter the correct password.' }, 401);
+    return json({ error: 'Incorrect email or password. Please try again.' }, 401);
   }
 
   const user = { id: 'user-admin-root', email: db.getAdminEmail(), role: 'admin' as const, name: 'Super Admin' };

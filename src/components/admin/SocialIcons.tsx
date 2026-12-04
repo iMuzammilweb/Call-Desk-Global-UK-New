@@ -177,7 +177,7 @@ export const SocialMediaBar: React.FC<SocialMediaBarProps> = ({
           href={item.url}
           target="_blank"
           rel="noopener noreferrer"
-          className={`${sizeClasses.button} bg-[#171717] border border-[#333333] flex items-center justify-center text-[#B0B0B0] hover:text-white hover:border-[#FA5C1A] hover:bg-[#FA5C1A]/15 transition-all duration-200`}
+          className={`${sizeClasses.button} bg-[#082524] border border-[#164240] flex items-center justify-center text-[#9ab2af] hover:text-white hover:border-[#12b39a] hover:bg-[#12b39a]/15 transition-all duration-200`}
           aria-label={`Callingdesk Global on ${item.name}`}
           title={`Open ${item.name} in new tab`}
         >

@@ -80,9 +80,9 @@ const ROLE_OPTIONS: { value: NavRoleVisibility; label: string; desc: string }[] 
 ];
 
 const COLOR_PRESETS = {
-  backgrounds: ['#1C1C1C', '#1A1A1A', '#111111', '#0F172A', '#1E1E24', '#2D221D'],
-  accents: ['#FA5C1A', '#D97706', '#E11D48', '#2563EB', '#10B981', '#CA8A04', '#F59E0B'],
-  texts: ['#D0D0D0', '#FFFFFF', '#E2E8F0', '#94A3B8', '#D1D5DB'],
+  backgrounds: ['#0b2b2a', '#0a2928', '#051c1c', '#0F172A', '#0c2d2c', '#0e3230'],
+  accents: ['#12b39a', '#D97706', '#E11D48', '#2563EB', '#10B981', '#CA8A04', '#F59E0B'],
+  texts: ['#c9d9d7', '#FFFFFF', '#E2E8F0', '#94A3B8', '#c9d9d7'],
 };
 
 export const NavbarManagement: React.FC<NavbarManagementProps> = ({
@@ -371,7 +371,7 @@ export const NavbarManagement: React.FC<NavbarManagementProps> = ({
   return (
     <div className="space-y-6">
       {/* Top Header & Action Controls */}
-      <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 p-5 rounded-2xl bg-[#1A1A1A] border border-neutral-800">
+      <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 p-5 rounded-2xl bg-[#0a2928] border border-neutral-800">
         <div>
           <div className="flex items-center gap-3">
             <h2 className="text-xl font-bold uppercase tracking-wider text-white font-display">
@@ -404,7 +404,7 @@ export const NavbarManagement: React.FC<NavbarManagementProps> = ({
             className="px-3.5 py-2 rounded-xl text-xs font-semibold text-neutral-300 hover:text-white bg-neutral-800 hover:bg-neutral-700 border border-neutral-700 transition-colors flex items-center gap-1.5 cursor-pointer"
             title="Restore default Calling Desk Global navigation"
           >
-            <RotateCcw className="w-3.5 h-3.5 text-[#FA5C1A]" />
+            <RotateCcw className="w-3.5 h-3.5 text-[#5eead4]" />
             <span>Reset to Default</span>
           </button>
 
@@ -446,7 +446,7 @@ export const NavbarManagement: React.FC<NavbarManagementProps> = ({
           onClick={() => setActiveSubTab('items')}
           className={`px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center gap-2 transition-all cursor-pointer ${
             activeSubTab === 'items'
-              ? 'bg-[#FA5C1A] text-white shadow-md'
+              ? 'bg-[#12b39a] text-[#022c26] shadow-md'
               : 'text-neutral-400 hover:text-white hover:bg-neutral-800'
           }`}
         >
@@ -458,7 +458,7 @@ export const NavbarManagement: React.FC<NavbarManagementProps> = ({
           onClick={() => setActiveSubTab('styling')}
           className={`px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center gap-2 transition-all cursor-pointer ${
             activeSubTab === 'styling'
-              ? 'bg-[#FA5C1A] text-white shadow-md'
+              ? 'bg-[#12b39a] text-[#022c26] shadow-md'
               : 'text-neutral-400 hover:text-white hover:bg-neutral-800'
           }`}
         >
@@ -470,7 +470,7 @@ export const NavbarManagement: React.FC<NavbarManagementProps> = ({
           onClick={() => setActiveSubTab('preview')}
           className={`px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center gap-2 transition-all cursor-pointer ${
             activeSubTab === 'preview'
-              ? 'bg-[#FA5C1A] text-white shadow-md'
+              ? 'bg-[#12b39a] text-[#022c26] shadow-md'
               : 'text-neutral-400 hover:text-white hover:bg-neutral-800'
           }`}
         >
@@ -484,9 +484,9 @@ export const NavbarManagement: React.FC<NavbarManagementProps> = ({
       {/* ========================================================================= */}
       {activeSubTab === 'items' && (
         <div className="space-y-5">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl bg-[#171717] border border-neutral-800 text-xs">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl bg-[#082524] border border-neutral-800 text-xs">
             <div className="text-neutral-300">
-              <span className="font-semibold text-white">Drag & Drop:</span> Click and drag any item using the grip handle, or use the arrows to reposition. Click on <span className="text-[#FA5C1A] font-semibold">+ Submenu</span> to add dropdown menus.
+              <span className="font-semibold text-white">Drag & Drop:</span> Click and drag any item using the grip handle, or use the arrows to reposition. Click on <span className="text-[#5eead4] font-semibold">+ Submenu</span> to add dropdown menus.
             </div>
             <button
               onClick={() => openEditItemModal()}
@@ -510,10 +510,10 @@ export const NavbarManagement: React.FC<NavbarManagementProps> = ({
                   onDragEnd={handleDragEnd}
                   className={`p-4 rounded-2xl border transition-all ${
                     draggedIndex === index
-                      ? 'border-[#FA5C1A] bg-[#221A16] shadow-xl scale-[1.01]'
+                      ? 'border-[#12b39a] bg-[#0b2b2a] shadow-xl scale-[1.01]'
                       : item.enabled
-                      ? 'border-neutral-800 bg-[#171717] hover:border-neutral-700'
-                      : 'border-neutral-800/60 bg-[#121212] opacity-60'
+                      ? 'border-neutral-800 bg-[#082524] hover:border-neutral-700'
+                      : 'border-neutral-800/60 bg-[#061e1e] opacity-60'
                   }`}
                 >
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -526,7 +526,7 @@ export const NavbarManagement: React.FC<NavbarManagementProps> = ({
                         <GripVertical className="w-4 h-4" />
                       </div>
 
-                      <div className="w-9 h-9 rounded-xl bg-[#1C1C1C] border border-neutral-700 flex items-center justify-center text-[#FA5C1A] shrink-0">
+                      <div className="w-9 h-9 rounded-xl bg-[#0b2b2a] border border-neutral-700 flex items-center justify-center text-[#5eead4] shrink-0">
                         <DynamicNavIcon name={item.icon || 'Link'} className="w-4 h-4" />
                       </div>
 
@@ -534,7 +534,7 @@ export const NavbarManagement: React.FC<NavbarManagementProps> = ({
                         <div className="flex items-center gap-2 flex-wrap">
                           <span className="font-bold text-sm text-white">{item.label}</span>
                           {item.badge && (
-                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#FA5C1A]/20 text-[#FA5C1A] border border-[#FA5C1A]/30">
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#12b39a]/20 text-[#5eead4] border border-[#12b39a]/30">
                               {item.badge}
                             </span>
                           )}
@@ -557,7 +557,7 @@ export const NavbarManagement: React.FC<NavbarManagementProps> = ({
                           </span>
                           <span className="text-neutral-600">•</span>
                           <span className="text-neutral-500">
-                            Roles: <strong className="text-[#FA5C1A]">
+                            Roles: <strong className="text-[#5eead4]">
                               {(!item.roles || item.roles.includes('all')) ? 'Everyone' : item.roles.join(', ')}
                             </strong>
                           </span>
@@ -598,7 +598,7 @@ export const NavbarManagement: React.FC<NavbarManagementProps> = ({
 
                       <button
                         onClick={() => openEditSubItemModal(item.id)}
-                        className="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[#FA5C1A]/15 hover:bg-[#FA5C1A]/25 text-[#FA5C1A] border border-[#FA5C1A]/30 flex items-center gap-1 cursor-pointer"
+                        className="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[#12b39a]/15 hover:bg-[#12b39a]/25 text-[#5eead4] border border-[#12b39a]/30 flex items-center gap-1 cursor-pointer"
                         title="Add dropdown submenu"
                       >
                         <Plus className="w-3 h-3" />
@@ -626,7 +626,7 @@ export const NavbarManagement: React.FC<NavbarManagementProps> = ({
                   {/* Submenu Dropdown Items Area */}
                   {hasChildren && (
                     <div className="mt-4 pt-3 border-t border-neutral-800/70 pl-3 sm:pl-8 space-y-2">
-                      <div className="text-[11px] font-bold uppercase tracking-widest text-[#FA5C1A] flex items-center gap-1.5 mb-2">
+                      <div className="text-[11px] font-bold uppercase tracking-widest text-[#5eead4] flex items-center gap-1.5 mb-2">
                         <Layers className="w-3 h-3" />
                         <span>Dropdown Submenu Items ({item.children!.length})</span>
                       </div>
@@ -637,19 +637,19 @@ export const NavbarManagement: React.FC<NavbarManagementProps> = ({
                             key={sub.id}
                             className={`p-3 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
                               sub.enabled
-                                ? 'bg-[#1C1C1C] border-neutral-800 hover:border-neutral-700'
-                                : 'bg-[#141414] border-neutral-900 opacity-60'
+                                ? 'bg-[#0b2b2a] border-neutral-800 hover:border-neutral-700'
+                                : 'bg-[#072322] border-neutral-900 opacity-60'
                             }`}
                           >
                             <div className="flex items-center gap-2.5">
-                              <div className="w-7 h-7 rounded-lg bg-[#1C1C1C] border border-neutral-700 flex items-center justify-center text-[#FA5C1A] shrink-0">
+                              <div className="w-7 h-7 rounded-lg bg-[#0b2b2a] border border-neutral-700 flex items-center justify-center text-[#5eead4] shrink-0">
                                 <DynamicNavIcon name={sub.icon || 'Sparkles'} className="w-3.5 h-3.5" />
                               </div>
                               <div>
                                 <div className="flex items-center gap-2">
                                   <span className="text-xs font-bold text-white">{sub.label}</span>
                                   {sub.badge && (
-                                    <span className="px-1.5 py-0.2 rounded text-[9px] font-semibold bg-[#FA5C1A]/20 text-[#FA5C1A]">
+                                    <span className="px-1.5 py-0.2 rounded text-[9px] font-semibold bg-[#12b39a]/20 text-[#5eead4]">
                                       {sub.badge}
                                     </span>
                                   )}
@@ -710,9 +710,9 @@ export const NavbarManagement: React.FC<NavbarManagementProps> = ({
       {activeSubTab === 'styling' && (
         <div className="space-y-6">
           {/* Section 1: Colors */}
-          <div className="p-5 rounded-2xl bg-[#171717] border border-neutral-800 space-y-4">
+          <div className="p-5 rounded-2xl bg-[#082524] border border-neutral-800 space-y-4">
             <h3 className="text-sm font-bold uppercase tracking-wider text-white flex items-center gap-2">
-              <Palette className="w-4 h-4 text-[#FA5C1A]" />
+              <Palette className="w-4 h-4 text-[#5eead4]" />
               <span>Navbar Color Palette</span>
             </h3>
 
@@ -928,9 +928,9 @@ export const NavbarManagement: React.FC<NavbarManagementProps> = ({
           </div>
 
           {/* Section 2: Typography & Sizing */}
-          <div className="p-5 rounded-2xl bg-[#171717] border border-neutral-800 space-y-4">
+          <div className="p-5 rounded-2xl bg-[#082524] border border-neutral-800 space-y-4">
             <h3 className="text-sm font-bold uppercase tracking-wider text-white flex items-center gap-2">
-              <FileText className="w-4 h-4 text-[#FA5C1A]" />
+              <FileText className="w-4 h-4 text-[#5eead4]" />
               <span>Typography, Font Sizes & Layout</span>
             </h3>
 
@@ -1036,9 +1036,9 @@ export const NavbarManagement: React.FC<NavbarManagementProps> = ({
           </div>
 
           {/* Section 3: Header Actions & Element Toggles */}
-          <div className="p-5 rounded-2xl bg-[#171717] border border-neutral-800 space-y-4">
+          <div className="p-5 rounded-2xl bg-[#082524] border border-neutral-800 space-y-4">
             <h3 className="text-sm font-bold uppercase tracking-wider text-white flex items-center gap-2">
-              <Sliders className="w-4 h-4 text-[#FA5C1A]" />
+              <Sliders className="w-4 h-4 text-[#5eead4]" />
               <span>Right-Side Buttons & Element Toggles</span>
             </h3>
 
@@ -1058,7 +1058,7 @@ export const NavbarManagement: React.FC<NavbarManagementProps> = ({
                       styles: { ...config.styles, showIcons: e.target.checked },
                     })
                   }
-                  className="w-5 h-5 accent-[#FA5C1A] rounded cursor-pointer"
+                  className="w-5 h-5 accent-[#12b39a] rounded cursor-pointer"
                 />
               </div>
 
@@ -1077,7 +1077,7 @@ export const NavbarManagement: React.FC<NavbarManagementProps> = ({
                       styles: { ...config.styles, isSticky: e.target.checked },
                     })
                   }
-                  className="w-5 h-5 accent-[#FA5C1A] rounded cursor-pointer"
+                  className="w-5 h-5 accent-[#12b39a] rounded cursor-pointer"
                 />
               </div>
 
@@ -1097,7 +1097,7 @@ export const NavbarManagement: React.FC<NavbarManagementProps> = ({
                         styles: { ...config.styles, showDemoButton: e.target.checked },
                       })
                     }
-                    className="w-5 h-5 accent-[#FA5C1A] rounded cursor-pointer"
+                    className="w-5 h-5 accent-[#12b39a] rounded cursor-pointer"
                   />
                 </div>
                 {config.styles.showDemoButton && (
@@ -1134,7 +1134,7 @@ export const NavbarManagement: React.FC<NavbarManagementProps> = ({
                       styles: { ...config.styles, showAdminLock: e.target.checked },
                     })
                   }
-                  className="w-5 h-5 accent-[#FA5C1A] rounded cursor-pointer"
+                  className="w-5 h-5 accent-[#12b39a] rounded cursor-pointer"
                 />
               </div>
             </div>
@@ -1147,7 +1147,7 @@ export const NavbarManagement: React.FC<NavbarManagementProps> = ({
       {/* ========================================================================= */}
       {activeSubTab === 'preview' && (
         <div className="space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl bg-[#171717] border border-neutral-800">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl bg-[#082524] border border-neutral-800">
             <div className="flex items-center gap-2">
               <span className="text-xs font-semibold text-white">Preview Role:</span>
               <select
@@ -1169,7 +1169,7 @@ export const NavbarManagement: React.FC<NavbarManagementProps> = ({
                 <button
                   onClick={() => setPreviewDevice('desktop')}
                   className={`px-3 py-1.5 text-xs flex items-center gap-1.5 cursor-pointer ${
-                    previewDevice === 'desktop' ? 'bg-[#FA5C1A] text-white' : 'bg-neutral-900 text-neutral-400'
+                    previewDevice === 'desktop' ? 'bg-[#12b39a] text-[#022c26]' : 'bg-neutral-900 text-neutral-400'
                   }`}
                 >
                   <Monitor className="w-3.5 h-3.5" />
@@ -1178,7 +1178,7 @@ export const NavbarManagement: React.FC<NavbarManagementProps> = ({
                 <button
                   onClick={() => setPreviewDevice('mobile')}
                   className={`px-3 py-1.5 text-xs flex items-center gap-1.5 cursor-pointer ${
-                    previewDevice === 'mobile' ? 'bg-[#FA5C1A] text-white' : 'bg-neutral-900 text-neutral-400'
+                    previewDevice === 'mobile' ? 'bg-[#12b39a] text-[#022c26]' : 'bg-neutral-900 text-neutral-400'
                   }`}
                 >
                   <Smartphone className="w-3.5 h-3.5" />
@@ -1256,14 +1256,14 @@ export const NavbarManagement: React.FC<NavbarManagementProps> = ({
                           )}
                           <span className="tracking-[0.015em]">{item.label}</span>
                           {item.badge && (
-                            <span className="px-1.5 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider bg-[#FA5C1A]/20 text-[#FA5C1A] border border-[#FA5C1A]/40 leading-none inline-flex items-center ml-1">
+                            <span className="px-1.5 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider bg-[#12b39a]/20 text-[#5eead4] border border-[#12b39a]/40 leading-none inline-flex items-center ml-1">
                               {item.badge}
                             </span>
                           )}
-                          {hasSub && <ChevronDown className={`w-3.5 h-3.5 transition-transform ml-0.5 ${isOpen ? 'rotate-180 text-[#FA5C1A]' : ''}`} />}
+                          {hasSub && <ChevronDown className={`w-3.5 h-3.5 transition-transform ml-0.5 ${isOpen ? 'rotate-180 text-[#5eead4]' : ''}`} />}
                           {item.order === 1 && (
                             <span
-                              className="absolute -bottom-1 left-2.5 right-2.5 h-[2px] rounded-full shadow-[0_0_8px_rgba(250,92,26,0.7)]"
+                              className="absolute -bottom-1 left-2.5 right-2.5 h-[2px] rounded-full shadow-[0_0_8px_rgba(18,179,154,0.7)]"
                               style={{ backgroundColor: config.styles.activeColor }}
                             />
                           )}
@@ -1282,14 +1282,14 @@ export const NavbarManagement: React.FC<NavbarManagementProps> = ({
                                   key={sub.id}
                                   className="p-2 rounded-lg hover:bg-white/5 transition-colors cursor-pointer flex items-start gap-2.5"
                                 >
-                                  <div className="w-6 h-6 rounded-md bg-white/5 flex items-center justify-center text-[#FA5C1A] shrink-0 mt-0.5">
+                                  <div className="w-6 h-6 rounded-md bg-white/5 flex items-center justify-center text-[#5eead4] shrink-0 mt-0.5">
                                     <DynamicNavIcon name={sub.icon || 'Sparkles'} className="w-3 h-3" />
                                   </div>
                                   <div>
                                     <div className="text-xs font-semibold text-white flex items-center gap-1.5">
                                       <span>{sub.label}</span>
                                       {sub.badge && (
-                                        <span className="text-[9px] px-1 bg-[#FA5C1A]/30 text-[#FA5C1A] rounded">
+                                        <span className="text-[9px] px-1 bg-[#12b39a]/30 text-[#5eead4] rounded">
                                           {sub.badge}
                                         </span>
                                       )}
@@ -1317,7 +1317,7 @@ export const NavbarManagement: React.FC<NavbarManagementProps> = ({
                   )}
 
                   {config.styles.showAdminLock && (
-                    <div className="p-2 rounded-full border border-[#FA5C1A] bg-[#FA5C1A]/20 text-[#FA5C1A]">
+                    <div className="p-2 rounded-full border border-[#12b39a] bg-[#12b39a]/20 text-[#5eead4]">
                       <ShieldCheck className="w-3.5 h-3.5" />
                     </div>
                   )}
@@ -1327,7 +1327,7 @@ export const NavbarManagement: React.FC<NavbarManagementProps> = ({
 
             {/* Mobile Mockup */}
             {previewDevice === 'mobile' && (
-              <div className="max-w-[390px] mx-auto rounded-3xl border border-neutral-800 bg-[#141414] overflow-hidden shadow-2xl">
+              <div className="max-w-[390px] mx-auto rounded-3xl border border-neutral-800 bg-[#072322] overflow-hidden shadow-2xl">
                 {/* Mobile Header Bar */}
                 <div
                   className="px-4 py-3 flex items-center justify-between border-b border-neutral-800"
@@ -1354,16 +1354,16 @@ export const NavbarManagement: React.FC<NavbarManagementProps> = ({
 
                 {/* Mobile Menu Drawer */}
                 {previewMobileMenuOpen && (
-                  <div className="p-4 space-y-2 bg-[#1C1C1E] border-b border-neutral-800 animate-in fade-in">
+                  <div className="p-4 space-y-2 bg-[#0b2b2a] border-b border-neutral-800 animate-in fade-in">
                     {getPreviewFilteredItems().map((item) => (
                       <div key={item.id} className="space-y-1">
                         <div className="p-2 rounded-lg bg-white/5 text-xs font-semibold text-white flex items-center justify-between">
                           <span className="flex items-center gap-2">
-                            {item.icon && <DynamicNavIcon name={item.icon} className="w-3.5 h-3.5 text-[#FA5C1A]" />}
+                            {item.icon && <DynamicNavIcon name={item.icon} className="w-3.5 h-3.5 text-[#5eead4]" />}
                             {item.label}
                           </span>
                           {item.badge && (
-                            <span className="text-[9px] px-1.5 py-0.5 rounded bg-[#FA5C1A]/30 text-[#FA5C1A]">
+                            <span className="text-[9px] px-1.5 py-0.5 rounded bg-[#12b39a]/30 text-[#5eead4]">
                               {item.badge}
                             </span>
                           )}
@@ -1378,7 +1378,7 @@ export const NavbarManagement: React.FC<NavbarManagementProps> = ({
                                   key={sub.id}
                                   className="p-1.5 rounded text-[11px] text-neutral-400 hover:text-white flex items-center gap-2"
                                 >
-                                  <DynamicNavIcon name={sub.icon || 'Sparkles'} className="w-3 h-3 text-[#FA5C1A]" />
+                                  <DynamicNavIcon name={sub.icon || 'Sparkles'} className="w-3 h-3 text-[#5eead4]" />
                                   <span>{sub.label}</span>
                                 </div>
                               ))}
@@ -1403,10 +1403,10 @@ export const NavbarManagement: React.FC<NavbarManagementProps> = ({
       {/* ========================================================================= */}
       {editingItem && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in">
-          <div className="w-full max-w-xl rounded-3xl bg-[#1A1A1A] border border-neutral-800 p-6 space-y-5 shadow-2xl max-h-[90vh] overflow-y-auto">
+          <div className="w-full max-w-xl rounded-3xl bg-[#0a2928] border border-neutral-800 p-6 space-y-5 shadow-2xl max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-neutral-800 pb-3">
               <h3 className="text-base font-bold uppercase tracking-wider text-white flex items-center gap-2">
-                <Edit3 className="w-4 h-4 text-[#FA5C1A]" />
+                <Edit3 className="w-4 h-4 text-[#5eead4]" />
                 <span>{isNewItem ? 'Add New Menu Item' : `Edit Menu Item: ${editingItem.label}`}</span>
               </h3>
               <button
@@ -1452,7 +1452,7 @@ export const NavbarManagement: React.FC<NavbarManagementProps> = ({
                     onClick={() => setEditingItem({ ...editingItem, targetType: 'page' })}
                     className={`py-2 rounded-xl font-bold uppercase text-[11px] transition-all cursor-pointer ${
                       editingItem.targetType === 'page'
-                        ? 'bg-[#FA5C1A] text-white'
+                        ? 'bg-[#12b39a] text-[#022c26]'
                         : 'bg-neutral-900 text-neutral-400 border border-neutral-800 hover:text-white'
                     }`}
                   >
@@ -1463,7 +1463,7 @@ export const NavbarManagement: React.FC<NavbarManagementProps> = ({
                     onClick={() => setEditingItem({ ...editingItem, targetType: 'section' })}
                     className={`py-2 rounded-xl font-bold uppercase text-[11px] transition-all cursor-pointer ${
                       editingItem.targetType === 'section'
-                        ? 'bg-[#FA5C1A] text-white'
+                        ? 'bg-[#12b39a] text-[#022c26]'
                         : 'bg-neutral-900 text-neutral-400 border border-neutral-800 hover:text-white'
                     }`}
                   >
@@ -1474,7 +1474,7 @@ export const NavbarManagement: React.FC<NavbarManagementProps> = ({
                     onClick={() => setEditingItem({ ...editingItem, targetType: 'external' })}
                     className={`py-2 rounded-xl font-bold uppercase text-[11px] transition-all cursor-pointer ${
                       editingItem.targetType === 'external'
-                        ? 'bg-[#FA5C1A] text-white'
+                        ? 'bg-[#12b39a] text-[#022c26]'
                         : 'bg-neutral-900 text-neutral-400 border border-neutral-800 hover:text-white'
                     }`}
                   >
@@ -1533,7 +1533,7 @@ export const NavbarManagement: React.FC<NavbarManagementProps> = ({
                       type="checkbox"
                       checked={editingItem.openInNewTab || false}
                       onChange={(e) => setEditingItem({ ...editingItem, openInNewTab: e.target.checked })}
-                      className="accent-[#FA5C1A]"
+                      className="accent-[#12b39a]"
                     />
                     <span>Open in new browser tab</span>
                   </label>
@@ -1544,7 +1544,7 @@ export const NavbarManagement: React.FC<NavbarManagementProps> = ({
               <div className="space-y-1.5">
                 <label className="font-semibold text-neutral-300 flex items-center justify-between">
                   <span>Menu Icon</span>
-                  <span className="text-[#FA5C1A] font-normal">Selected: {editingItem.icon || 'None'}</span>
+                  <span className="text-[#5eead4] font-normal">Selected: {editingItem.icon || 'None'}</span>
                 </label>
                 <div className="grid grid-cols-6 sm:grid-cols-8 gap-2 max-h-36 overflow-y-auto p-2 bg-neutral-900 rounded-xl border border-neutral-800">
                   {AVAILABLE_NAV_ICONS.map((icon) => (
@@ -1554,7 +1554,7 @@ export const NavbarManagement: React.FC<NavbarManagementProps> = ({
                       onClick={() => setEditingItem({ ...editingItem, icon: icon.name })}
                       className={`p-2 rounded-lg flex flex-col items-center justify-center gap-1 transition-all cursor-pointer ${
                         editingItem.icon === icon.name
-                          ? 'bg-[#FA5C1A] text-white'
+                          ? 'bg-[#12b39a] text-[#022c26]'
                           : 'text-neutral-400 hover:text-white hover:bg-neutral-800'
                       }`}
                       title={icon.label}
@@ -1595,7 +1595,7 @@ export const NavbarManagement: React.FC<NavbarManagementProps> = ({
                         }}
                         className={`p-2.5 rounded-xl text-left border transition-all cursor-pointer ${
                           isSelected
-                            ? 'bg-[#FA5C1A]/15 border-[#FA5C1A] text-white'
+                            ? 'bg-[#12b39a]/15 border-[#12b39a] text-white'
                             : 'bg-neutral-900/60 border-neutral-800 text-neutral-400 hover:text-white'
                         }`}
                       >
@@ -1617,7 +1617,7 @@ export const NavbarManagement: React.FC<NavbarManagementProps> = ({
                   type="checkbox"
                   checked={editingItem.enabled}
                   onChange={(e) => setEditingItem({ ...editingItem, enabled: e.target.checked })}
-                  className="w-5 h-5 accent-[#FA5C1A] rounded cursor-pointer"
+                  className="w-5 h-5 accent-[#12b39a] rounded cursor-pointer"
                 />
               </div>
             </div>
@@ -1648,10 +1648,10 @@ export const NavbarManagement: React.FC<NavbarManagementProps> = ({
       {/* ========================================================================= */}
       {editingSubItem && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in">
-          <div className="w-full max-w-lg rounded-3xl bg-[#1A1A1A] border border-neutral-800 p-6 space-y-5 shadow-2xl max-h-[90vh] overflow-y-auto">
+          <div className="w-full max-w-lg rounded-3xl bg-[#0a2928] border border-neutral-800 p-6 space-y-5 shadow-2xl max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-neutral-800 pb-3">
               <h3 className="text-base font-bold uppercase tracking-wider text-white flex items-center gap-2">
-                <Layers className="w-4 h-4 text-[#FA5C1A]" />
+                <Layers className="w-4 h-4 text-[#5eead4]" />
                 <span>{isNewSubItem ? 'Add Submenu Dropdown Item' : `Edit Submenu: ${editingSubItem.label}`}</span>
               </h3>
               <button
@@ -1712,7 +1712,7 @@ export const NavbarManagement: React.FC<NavbarManagementProps> = ({
                       onClick={() => setEditingSubItem({ ...editingSubItem, icon: icon.name })}
                       className={`p-2 rounded-lg flex items-center justify-center transition-all cursor-pointer ${
                         editingSubItem.icon === icon.name
-                          ? 'bg-[#FA5C1A] text-white'
+                          ? 'bg-[#12b39a] text-[#022c26]'
                           : 'text-neutral-400 hover:text-white hover:bg-neutral-800'
                       }`}
                     >

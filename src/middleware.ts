@@ -11,8 +11,11 @@ import { PUBLIC_COLLECTIONS, runWithDb, setReadSnapshot } from './lib/db';
  * `public_rev`, which changes whenever public content is saved. Repeat visits
  * are served from cache (almost no CPU, which matters on the Workers Free plan)
  * and an admin edit shows up immediately because the cache key changes.
+ * The key also includes the build ID, so each deploy starts with a fresh cache.
  * (The Cache API works on custom domains; on *.workers.dev it is a no-op.)
  */
+declare const __BUILD_ID__: string;
+
 const SKIP = (path: string) => path.startsWith('/api/') || path === '/admin' || path === '/portal' || path.startsWith('/_');
 
 export const onRequest = defineMiddleware(async (ctx, next) => {
@@ -26,10 +29,10 @@ export const onRequest = defineMiddleware(async (ctx, next) => {
   };
 
   const cache = (globalThis as { caches?: { default?: Cache } }).caches?.default;
-  if (ctx.request.method !== 'GET' || !cache) return render();
+  if (import.meta.env.DEV || ctx.request.method !== 'GET' || !cache) return render();
 
   const key = new URL(ctx.url);
-  key.searchParams.set('__v', await publicRev());
+  key.searchParams.set('__v', `${await publicRev()}.${__BUILD_ID__}`);
   const cacheKey = new Request(key.toString());
 
   const hit = await cache.match(cacheKey);

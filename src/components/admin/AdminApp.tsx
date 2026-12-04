@@ -93,14 +93,14 @@ export default function AdminApp() {
   if (!loaded) {
     return (
       <div className="min-h-dvh flex items-center justify-center">
-        <div className="w-11 h-11 rounded-full border-2 border-[#FA5C1A] border-t-transparent animate-spin" aria-label="Loading" />
+        <div className="w-11 h-11 rounded-full border-2 border-[#12b39a] border-t-transparent animate-spin" aria-label="Loading" />
       </div>
     );
   }
 
   if (!content) {
     return (
-      <div className="min-h-dvh flex items-center justify-center p-6 text-center text-[#B0B0B0]">
+      <div className="min-h-dvh flex items-center justify-center p-6 text-center text-[#9ab2af]">
         <p>{loadError || 'Website data unavailable.'}</p>
       </div>
     );

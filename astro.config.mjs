@@ -22,6 +22,9 @@ export default defineConfig({
   },
   vite: {
     plugins: [tailwindcss()],
+    // Unique per build: part of the page-cache key (src/middleware.ts), so a new deploy
+    // never serves cached HTML that points at the previous build's /_astro/ files.
+    define: { __BUILD_ID__: JSON.stringify(Date.now().toString(36)) },
   },
   server: { port: 3000, host: true },
 });
